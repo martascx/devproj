@@ -100,33 +100,33 @@ INSERT INTO Employee
 VALUES
 -- Colaboradores
 ('Ana Ferreira', 'ana.ferreira@empresa.pt', 'Employee',
- 'Marketing', 'DEMO_HASH_001', 1),
+ 'Marketing', '$2a$11$IxV.7IFoR6MJLY4kXtV/4.xEolUhJXer0WwuT30gU72elGif2l8v2', 1),
 
 ('Bruno Martins', 'bruno.martins@empresa.pt', 'Employee',
- 'Finance', 'DEMO_HASH_002', 1),
+ 'Finance', '$2a$11$U1CRN9NGkOms2dumohDjBO87Fn8cxF3s3G2tHHnvEgppFF7w1UGj.', 1),
 
 ('Carla Oliveira', 'carla.oliveira@empresa.pt', 'Employee',
- 'Human Resources', 'DEMO_HASH_003', 1),
+ 'Human Resources', '$2a$11$16KE00iL2wNvCOtbQ47GP.I6KhINA9vsblyTc5UDf.ELiySCAu/me', 1),
 
 ('Diogo Pereira', 'diogo.pereira@empresa.pt', 'Employee',
- 'Engineering', 'DEMO_HASH_004', 1),
+ 'Engineering', '$2a$11$Bdfh.1dyUX.bi04eZGcns.dQcDJOkfKei5BgODcKEwNJmQLsBYz/W', 1),
 
 ('Eva Rodrigues', 'eva.rodrigues@empresa.pt', 'Employee',
- 'Sales', 'DEMO_HASH_005', 1),
+ 'Sales', '$2a$11$I5UDQE.Zbu17wQinishEW.tBKiUjQBqzAyb0i3r.FSq0PdIt2iG8m', 1),
 
 ('Rui Almeida', 'rui.almeida@empresa.pt', 'Employee',
- 'Marketing', 'DEMO_HASH_006', 0),
+ 'Marketing', '$2a$11$7N4eTqRplav1RXa8M2mmfuNR5vKlvjOi8cgfOlsxI4iYvS0K5Dnwy', 0),
 
 -- Administradores
 ('Joao Silva', 'joao.silva@empresa.pt', 'Administrator',
- 'Management', 'DEMO_HASH_007', 1),
+ 'Management', '$2a$11$2mtPqotOjjSkOkuRyPukVuYFHJDijaolcqVy10QrD.tR9yDJ6/1wa', 1),
 
 ('Pedro Costa', 'pedro.costa@empresa.pt', 'Administrator',
- 'Management', 'DEMO_HASH_008', 1),
+ 'Management', '$2a$11$CO23sS1UqSVC74QE2nk/C.U98N7rP1d43GIptSxC33G6rhCcbnSAS', 1),
 
 -- Superadministrador
 ('Maria Santos', 'maria.santos@empresa.pt', 'Superadministrator',
- 'Management', 'DEMO_HASH_009', 1);
+ 'Management', '$2a$11$oxZscE3fE8ZvKqQRdOAJw.442h/KGFaArthKdBz0fJ4Gr0pKbJtAO', 1);
 
  INSERT INTO Software
 (Name, Version, Category, Company)
