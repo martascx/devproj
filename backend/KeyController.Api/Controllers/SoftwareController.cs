@@ -1,10 +1,12 @@
 using KeyController.Api.Data;
 using KeyController.Api.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace KeyController.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class SoftwareController(AppDbContext db) : ControllerBase

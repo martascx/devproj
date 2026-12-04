@@ -41,11 +41,14 @@ Requisitos: .NET SDK 11 e SQL Server LocalDB.
    {
      "ConnectionStrings": {
        "License": "Server=(localdb)\\MSSQLLocalDB;Database=License;Trusted_Connection=True;TrustServerCertificate=True"
+     },
+     "Jwt": {
+       "Key": "<texto aleatório com pelo menos 32 caracteres>"
      }
    }
    ```
 
-3. Correr a API e abrir <http://localhost:5073/api/software>:
+3. Correr a API:
 
    ```powershell
    dotnet run --project backend/KeyController.Api
@@ -53,7 +56,19 @@ Requisitos: .NET SDK 11 e SQL Server LocalDB.
 
 ## Utilização
 
-_A preencher._
+Fazer login em `POST http://localhost:5073/api/auth/login`:
+
+```json
+{ "email": "ana.ferreira@empresa.pt", "password": "Teste-131678!" }
+```
+
+A resposta traz um `token`, que se envia nos outros pedidos no cabeçalho `Authorization: Bearer <token>` (por exemplo em `GET /api/software`).
+
+Todos os utilizadores de teste têm a mesma password (apenas para desenvolvimento, dados fictícios). `rui.almeida@empresa.pt` está inativo e não consegue entrar.
+
+Quem já tinha a base `License` criada antes dos hashes BCrypt tem de a apagar e voltar a correr o `queries.sql`.
+
+No Docker, a chave JWT passa-se na variável `Jwt__Key`.
 
 ## Equipa
 
