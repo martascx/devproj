@@ -23,6 +23,8 @@ if (string.IsNullOrEmpty(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
     throw new InvalidOperationException("Falta 'Jwt:Key' (mínimo 32 caracteres) em appsettings.Local.json (ver README).");
 
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<RequestService>();
+builder.Services.AddScoped<LicenseService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
     options.MapInboundClaims = false;
