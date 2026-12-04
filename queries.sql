@@ -11,7 +11,7 @@ USE License;
 CREATE TABLE Employee(
 	EmployeeID int IDENTITY not null PRIMARY KEY,
 	Name varchar(50) not null,
-	Email nvarchar(100) not null,
+	Email nvarchar(100) not null UNIQUE,
 	Role nvarchar(20) not null,
 	Department varchar(30) not null,
 	PasswordHash varchar(255) not null,
@@ -32,7 +32,7 @@ CREATE TABLE Request(
 	RequestID int IDENTITY not null PRIMARY KEY,
 	EmployeeID int not null,
 	SoftwareID int not null,
-	AdminID int null, --pode ser atribuído um admin depois de o pedido ter sido criado, e isso implica que não possa ser FK
+	FOREIGN KEY (AdminID) REFERENCES Employee(EmployeeID), --pode ser atribuído um admin depois de o pedido ter sido criado, e isso implica que não possa ser FK
 	CreationDateTime datetime not null DEFAULT SYSUTCDATETIME(),
 	Urgency nvarchar(10) not null,
 	Status nvarchar(30) not null,
@@ -221,7 +221,7 @@ VALUES
  NULL),
 
 -- JUNHO 2026
-(3, 1, 8, '2026-06-02 09:00:00', 'High',
+(2, 4, 8, '2026-06-02 09:00:00', 'High',
  'Completed', '2026-06-02 15:00:00',
  'Necessito de ferramentas de produtividade.',
  'Pedido aprovado e licença atribuída.'),
@@ -232,7 +232,7 @@ VALUES
  'Pedido rejeitado por ausência de justificação suficiente.'),
 
 -- JULHO 2026
-(5, 2, 7, '2026-07-06 11:00:00', 'Low',
+(5, 5, 7, '2026-07-06 11:00:00', 'Low',
  'Completed', '2026-07-15 09:00:00',
  'Necessito de software de design.',
  'Pedido aprovado e licença atribuída.'),
@@ -243,7 +243,7 @@ VALUES
  'Pedido aprovado. Aguarda disponibilidade de licença.'),
 
 -- AGOSTO 2026
-(2, 3, 8, '2026-08-03 09:00:00', 'Medium',
+(2, 6, 8, '2026-08-03 09:00:00', 'Medium',
  'Completed', '2026-08-05 13:00:00',
  'Necessito de software de programação.',
  'Pedido aprovado e licença atribuída.'),
@@ -254,7 +254,7 @@ VALUES
  'Pedido rejeitado por falta de disponibilidade orçamental.'),
 
 -- SETEMBRO 2026
-(4, 1, 7, '2026-09-01 10:00:00', 'High',
+(5, 4, 7, '2026-09-01 10:00:00', 'High',
  'Completed', '2026-09-04 14:00:00',
  'Necessito de ferramentas de produtividade.',
  'Pedido aprovado e licença atribuída.'),
@@ -265,7 +265,7 @@ VALUES
  NULL),
 
 -- OUTUBRO 2026
-(1, 2, 8, '2026-10-05 09:00:00', 'High',
+(2, 5, 8, '2026-10-05 09:00:00', 'High',
  'Completed', '2026-10-06 16:00:00',
  'Necessito de ferramentas de design.',
  'Pedido aprovado e licença atribuída.'),
@@ -276,7 +276,7 @@ VALUES
  'Pedido rejeitado por falta de justificação.'),
 
 -- NOVEMBRO 2026
-(3, 3, 7, '2026-11-02 08:45:00', 'Medium',
+(3, 6, 7, '2026-11-02 08:45:00', 'Medium',
  'Completed', '2026-11-04 12:00:00',
  'Necessito de software de desenvolvimento.',
  'Pedido aprovado e licença atribuída.'),
