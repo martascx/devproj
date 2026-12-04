@@ -1,0 +1,59 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD:-KeyController123!}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" > /dev/null"]
+      interval: 10s
+      timeout: 15s
+      retries: 12
+      start_period: 20s
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD:-KeyController123!}"
+    volumes:
+      - ./queries.sql:/scripts/queries.sql:ro
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        SQLCMD="/opt/mssql-tools18/bin/sqlcmd -S db -U sa -P $$MSSQL_SA_PASSWORD -C"
+        EXISTS=$$($$SQLCMD -h -1 -W -Q "SET NOCOUNT ON; SELECT CASE WHEN DB_ID('License') IS NULL THEN 0 ELSE 1 END" | tr -d '[:space:]')
+        if [ "$$EXISTS" = "1" ]; then
+          echo "Database License already exists - skipping setup."
+          exit 0
+        fi
+        echo "Creating database License from queries.sql..."
+        $$SQLCMD -b -f 65001 -i /scripts/queries.sql > /dev/null && echo "Database ready."
+    restart: "no"
+
+  api:
+    build: ./backend/KeyController.Api
+    ports:
+      - "5000:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=License;User Id=sa;Password=${SA_PASSWORD:-KeyController123!};TrustServerCertificate=True;"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  sqldata:
