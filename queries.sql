@@ -1,3 +1,4 @@
+--USE Banco;
 --DROP DATABASE License;
 
 GO
@@ -42,6 +43,7 @@ CREATE TABLE Request(
 
 	FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
 	FOREIGN KEY (SoftwareID) REFERENCES Software(SoftwareID),
+	FOREIGN KEY (AdminID) REFERENCES Employee(EmployeeID),
 
 	CHECK (Urgency IN ('Low', 'Medium', 'High')),
 	CHECK (Status IN (
