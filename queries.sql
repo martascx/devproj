@@ -1,25 +1,23 @@
+--DROP DATABASE License;
+
+GO
+
 CREATE DATABASE License;
 
 GO
 
 USE License;
 
-CREATE TABLE Administrator(
-	AdminID int IDENTITY not null PRIMARY KEY,
-	Name varchar(50) not null,
-	Email nvarchar(100) not null,
-	Role varchar(20) not null,
-	Department varchar(30) not null,
-	PasswordHash varchar(255) not null
-	);
-
 CREATE TABLE Employee(
 	EmployeeID int IDENTITY not null PRIMARY KEY,
 	Name varchar(50) not null,
 	Email nvarchar(100) not null,
+	Role nvarchar(20) not null,
 	Department varchar(30) not null,
 	PasswordHash varchar(255) not null,
-	IsActive BIT not null DEFAULT 1
+	IsActive BIT not null DEFAULT 1,
+
+	CHECK (Role IN ('Employee', 'Administrator', 'Superadministrator'))
 );
 
 CREATE TABLE Software(
@@ -34,7 +32,7 @@ CREATE TABLE Request(
 	RequestID int IDENTITY not null PRIMARY KEY,
 	EmployeeID int not null,
 	SoftwareID int not null,
-	AdminID int null, --pode ser atribuído um admin depois de o pedido ter sido criado
+	AdminID int null, --pode ser atribuído um admin depois de o pedido ter sido criado, e isso implica que não possa ser FK
 	CreationDateTime datetime not null DEFAULT SYSUTCDATETIME(),
 	Urgency nvarchar(10) not null,
 	Status nvarchar(30) not null,
@@ -44,7 +42,6 @@ CREATE TABLE Request(
 
 	FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
 	FOREIGN KEY (SoftwareID) REFERENCES Software(SoftwareID),
-	FOREIGN KEY (AdminID) REFERENCES Administrator(AdminID),
 
 	CHECK (Urgency IN ('Low', 'Medium', 'High')),
 	CHECK (Status IN (
@@ -61,7 +58,7 @@ CREATE TABLE License(
 	Quantity int not null,
 	Stock int not null,
 	StartDate date,
-	ExpirationDate date, --pode ser uma licença vitalícia 
+	ExpirationDate date null, --pode ser uma licença vitalícia 
 
 	FOREIGN KEY (SoftwareID) REFERENCES Software(SoftwareID),
 	CHECK (Quantity >= 0),
@@ -74,31 +71,65 @@ CREATE TABLE EmployeeLicense(
 	LicenseID int not null,
 	RequestID int not null,
 	IsActive BIT not null DEFAULT 1,
-	ProductKey nvarchar(50) null, --teremos que dar hash desta chave, para as licenças que funcionam por chave
+	ProductKey CHAR(64) null, --gerado pelo back-end. pode ser nulo se a licença for associada a um email
 	Email nvarchar(100) null, --email associado à licença, para as licenças que requerem email
+	StartDate date,
+	ExpirationDate date null, --pode ser nulo se a licença for revogada
+	RevokeDate date null, --pode ser nulo se a licença expirar
 
 	FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
 	FOREIGN KEY (LicenseID) REFERENCES License(LicenseID),
 	FOREIGN KEY (RequestID) REFERENCES Request(RequestID)
 );
 
+CREATE TABLE ActivityRegistry(
+	RegistryID int IDENTITY not null PRIMARY KEY,
+	EmployeeID int not null,
+	Action nvarchar(50) not null,
+	Entity nvarchar(50) not null,
+	RegistryDate datetime not null,
+	Details nvarchar(255) not null,
+
+	FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
+	CHECK (Entity IN ('Request', 'License', 'EmployeeLicense', 'Employee', 'Software'))
+);
+
 --População das tabelas
-INSERT INTO Administrator (Name, Email, Role, Department, PasswordHash)
+INSERT INTO Employee
+(Name, Email, Role, Department, PasswordHash, IsActive)
 VALUES
-('Joao Silva', 'joao.silva@empresa.pt', 'Admin', 'Management', 'DEMO_HASH_001'),
-('Pedro Costa', 'pedro.costa@empresa.pt', 'Admin', 'Management', 'DEMO_HASH_002'),
-('Maria Santos', 'maria.santos@empresa.pt', 'Superuser', 'Management', 'DEMO_HASH_003');
+-- Colaboradores
+('Ana Ferreira', 'ana.ferreira@empresa.pt', 'Employee',
+ 'Marketing', 'DEMO_HASH_001', 1),
 
-INSERT INTO Employee (Name, Email, Department, PasswordHash, IsActive)
-VALUES
-('Ana Ferreira', 'ana.ferreira@empresa.pt', 'Marketing', 'DEMO_HASH_004', 1),
-('Bruno Martins', 'bruno.martins@empresa.pt', 'Finance', 'DEMO_HASH_005', 1),
-('Carla Oliveira', 'carla.oliveira@empresa.pt', 'Human Resources', 'DEMO_HASH_006', 1),
-('Diogo Pereira', 'diogo.pereira@empresa.pt', 'Engineering', 'DEMO_HASH_007', 1),
-('Eva Rodrigues', 'eva.rodrigues@empresa.pt', 'Sales', 'DEMO_HASH_008', 1),
-('Rui Almeida', 'rui.almeida@empresa.pt', 'Marketing', 'DEMO_HASH_009', 0);
+('Bruno Martins', 'bruno.martins@empresa.pt', 'Employee',
+ 'Finance', 'DEMO_HASH_002', 1),
 
-INSERT INTO Software (Name, Version, Category, Company)
+('Carla Oliveira', 'carla.oliveira@empresa.pt', 'Employee',
+ 'Human Resources', 'DEMO_HASH_003', 1),
+
+('Diogo Pereira', 'diogo.pereira@empresa.pt', 'Employee',
+ 'Engineering', 'DEMO_HASH_004', 1),
+
+('Eva Rodrigues', 'eva.rodrigues@empresa.pt', 'Employee',
+ 'Sales', 'DEMO_HASH_005', 1),
+
+('Rui Almeida', 'rui.almeida@empresa.pt', 'Employee',
+ 'Marketing', 'DEMO_HASH_006', 0),
+
+-- Administradores
+('Joao Silva', 'joao.silva@empresa.pt', 'Administrator',
+ 'Management', 'DEMO_HASH_007', 1),
+
+('Pedro Costa', 'pedro.costa@empresa.pt', 'Administrator',
+ 'Management', 'DEMO_HASH_008', 1),
+
+-- Superadministrador
+('Maria Santos', 'maria.santos@empresa.pt', 'Superadministrator',
+ 'Management', 'DEMO_HASH_009', 1);
+
+ INSERT INTO Software
+(Name, Version, Category, Company)
 VALUES
 ('Microsoft 365', '2025', 'Productivity', 'Microsoft'),
 ('Adobe Creative Cloud', '2025', 'Design', 'Adobe'),
@@ -107,113 +138,317 @@ VALUES
 ('Slack', '4.0', 'Communication', 'Salesforce'),
 ('Visual Studio', '2022', 'Development', 'Microsoft');
 
-INSERT INTO License (SoftwareID, Quantity, Stock, StartDate, ExpirationDate)
+INSERT INTO License
+(SoftwareID, Quantity, Stock, StartDate, ExpirationDate)
 VALUES
-(1, 10, 7, '2026-01-01', '2027-12-31'),
-(2, 5, 4, '2026-01-01', '2026-12-20'),
-(3, 8, 7, '2026-01-01', '2027-06-30'),
-(4, 3, 3, '2025-01-01', '2026-10-31'),
-(5, 20, 20, '2026-01-01', NULL),
-(6, 6, 6, '2026-01-01', '2027-12-31');
+(1, 10, 8, '2025-12-01', '2027-12-31'),
+(2, 10, 8, '2026-01-01', '2027-12-31'),
+(3, 10, 8, '2026-01-01', '2027-06-30'),
+(4, 10, 8, '2025-12-01', '2026-10-31'),
+(5, 10, 8, '2026-01-01', NULL),
+(6, 10, 8, '2026-01-01', '2027-12-31');
 
 INSERT INTO Request
-(EmployeeID, SoftwareID, AdminID, CreationDateTime, Urgency,
- Status, ConclusionDate, UserJustification, AdminJustification)
+(EmployeeID, SoftwareID, AdminID, CreationDateTime,
+ Urgency, Status, ConclusionDate,
+ UserJustification, AdminJustification)
 VALUES
--- Pedidos concluídos
-(1, 1, 1, '2026-11-01 09:00:00', 'High',
- 'Completed', '2026-11-02', 'Necessito do Microsoft 365 para realizar as minhas tarefas.',
+
+-- DEZEMBRO 2025
+(1, 1, 7, '2025-12-03 09:00:00', 'High',
+ 'Completed', '2025-12-04 11:00:00',
+ 'Necessito de ferramentas de produtividade para as minhas tarefas.',
  'Pedido aprovado e licença atribuída.'),
 
-(2, 1, 1, '2026-11-02 10:30:00', 'Medium',
- 'Completed', '2026-11-03', 'Necessito do Microsoft 365 para trabalhar com documentos.',
+(2, 4, 8, '2025-12-15 10:00:00', 'Low',
+ 'Rejected', '2025-12-18 15:00:00',
+ 'Necessito de software para um projeto.',
+ 'Pedido rejeitado por falta de justificação.'),
+
+-- JANEIRO 2026
+(3, 2, 7, '2026-01-05 11:00:00', 'Medium',
+ 'Completed', '2026-01-08 10:00:00',
+ 'Necessito de ferramentas de design.',
  'Pedido aprovado e licença atribuída.'),
 
-(3, 1, 2, '2026-11-03 11:00:00', 'Low',
- 'Completed', '2026-11-04', 'Necessito do Microsoft 365 para utilização profissional.',
- 'Pedido aprovado e licença atribuída.'),
-
-(4, 2, 1, '2026-11-04 14:00:00', 'High',
- 'Completed', '2026-11-05', 'Necessito do Adobe Creative Cloud para projetos de design.',
- 'Pedido aprovado e licença atribuída.'),
-
-(1, 3, 2, '2026-11-05 15:30:00', 'Medium',
- 'Completed', '2026-11-06', 'Necessito do IntelliJ para desenvolvimento de software.',
- 'Pedido aprovado e licença atribuída.'),
-
--- Pedido pendente
-(5, 4, NULL, '2026-11-10 09:15:00', 'High',
- 'Pending', NULL, 'Necessito do AutoCAD para realizar projetos técnicos.',
+(4, 5, NULL, '2026-01-20 14:00:00', 'High',
+ 'Pending', NULL,
+ 'Necessito de ferramentas de comunicação.',
  NULL),
 
--- Pedido aprovado, à espera de licença
-(5, 2, 1, '2026-11-11 10:00:00', 'Medium',
- 'Approved - Awaiting License', NULL, 'Necessito do Adobe para trabalhar em materiais gráficos.',
+-- FEVEREIRO 2026
+(5, 3, 8, '2026-02-02 09:30:00', 'High',
+ 'Completed', '2026-02-03 12:00:00',
+ 'Necessito de software de desenvolvimento.',
+ 'Pedido aprovado e licença atribuída.'),
+
+(1, 4, 7, '2026-02-19 15:00:00', 'Medium',
+ 'Rejected', '2026-02-23 11:00:00',
+ 'Necessito de software para engenharia.',
+ 'Pedido rejeitado por falta de necessidade comprovada.'),
+
+-- MARÇO 2026
+(2, 1, 7, '2026-03-04 10:00:00', 'Low',
+ 'Completed', '2026-03-10 09:00:00',
+ 'Necessito de ferramentas de produtividade.',
+ 'Pedido aprovado e licença atribuída.'),
+
+(3, 6, 8, '2026-03-21 11:00:00', 'Medium',
+ 'Approved - Awaiting License', NULL,
+ 'Necessito de ferramentas de desenvolvimento.',
+ 'Pedido aprovado. Aguarda atribuição de licença.'),
+
+-- ABRIL 2026
+(4, 2, 8, '2026-04-06 09:00:00', 'High',
+ 'Completed', '2026-04-07 14:00:00',
+ 'Necessito de software para edição gráfica.',
+ 'Pedido aprovado e licença atribuída.'),
+
+(5, 5, 7, '2026-04-17 16:00:00', 'Low',
+ 'Rejected', '2026-04-20 10:00:00',
+ 'Necessito de uma ferramenta de comunicação.',
+ 'Pedido rejeitado por já existir uma alternativa disponível.'),
+
+-- MAIO 2026
+(1, 3, 7, '2026-05-04 08:30:00', 'Medium',
+ 'Completed', '2026-05-09 16:00:00',
+ 'Necessito de software de programação.',
+ 'Pedido aprovado e licença atribuída.'),
+
+(2, 4, NULL, '2026-05-22 12:00:00', 'High',
+ 'Pending', NULL,
+ 'Necessito de software de desenho técnico.',
+ NULL),
+
+-- JUNHO 2026
+(3, 1, 8, '2026-06-02 09:00:00', 'High',
+ 'Completed', '2026-06-02 15:00:00',
+ 'Necessito de ferramentas de produtividade.',
+ 'Pedido aprovado e licença atribuída.'),
+
+(4, 5, 7, '2026-06-18 10:30:00', 'Medium',
+ 'Rejected', '2026-06-25 12:00:00',
+ 'Necessito de ferramentas de comunicação.',
+ 'Pedido rejeitado por ausência de justificação suficiente.'),
+
+-- JULHO 2026
+(5, 2, 7, '2026-07-06 11:00:00', 'Low',
+ 'Completed', '2026-07-15 09:00:00',
+ 'Necessito de software de design.',
+ 'Pedido aprovado e licença atribuída.'),
+
+(1, 6, 8, '2026-07-23 14:00:00', 'High',
+ 'Approved - Awaiting License', NULL,
+ 'Necessito de ferramentas de desenvolvimento.',
  'Pedido aprovado. Aguarda disponibilidade de licença.'),
 
--- Pedido rejeitado
-(2, 4, 2, '2026-11-12 11:30:00', 'Low',
- 'Rejected', '2026-11-13', 'Necessito do AutoCAD para um projeto.',
- 'Pedido rejeitado por falta de justificação suficiente.'),
+-- AGOSTO 2026
+(2, 3, 8, '2026-08-03 09:00:00', 'Medium',
+ 'Completed', '2026-08-05 13:00:00',
+ 'Necessito de software de programação.',
+ 'Pedido aprovado e licença atribuída.'),
 
--- Outro pedido pendente
-(4, 5, NULL, '2026-11-15 12:00:00', 'Medium',
- 'Pending', NULL, 'Necessito do Slack para comunicação com a equipa.',
+(3, 4, 7, '2026-08-19 15:00:00', 'Low',
+ 'Rejected', '2026-08-22 11:00:00',
+ 'Necessito de software de engenharia.',
+ 'Pedido rejeitado por falta de disponibilidade orçamental.'),
+
+-- SETEMBRO 2026
+(4, 1, 7, '2026-09-01 10:00:00', 'High',
+ 'Completed', '2026-09-04 14:00:00',
+ 'Necessito de ferramentas de produtividade.',
+ 'Pedido aprovado e licença atribuída.'),
+
+(5, 5, NULL, '2026-09-16 11:30:00', 'Medium',
+ 'Pending', NULL,
+ 'Necessito de ferramentas de comunicação.',
  NULL),
 
--- Outro pedido aprovado, à espera de licença
-(3, 6, 2, '2026-11-16 16:00:00', 'High',
- 'Approved - Awaiting License', NULL, 'Necessito do Visual Studio para desenvolvimento.',
- 'Pedido aprovado. Aguarda atribuição da licença.');
+-- OUTUBRO 2026
+(1, 2, 8, '2026-10-05 09:00:00', 'High',
+ 'Completed', '2026-10-06 16:00:00',
+ 'Necessito de ferramentas de design.',
+ 'Pedido aprovado e licença atribuída.'),
 
+(2, 4, 7, '2026-10-20 14:30:00', 'Low',
+ 'Rejected', '2026-10-24 10:00:00',
+ 'Necessito de software de engenharia.',
+ 'Pedido rejeitado por falta de justificação.'),
+
+-- NOVEMBRO 2026
+(3, 3, 7, '2026-11-02 08:45:00', 'Medium',
+ 'Completed', '2026-11-04 12:00:00',
+ 'Necessito de software de desenvolvimento.',
+ 'Pedido aprovado e licença atribuída.'),
+
+(4, 6, 8, '2026-11-18 16:00:00', 'High',
+ 'Approved - Awaiting License', NULL,
+ 'Necessito de ferramentas de desenvolvimento.',
+ 'Pedido aprovado. Aguarda atribuição de licença.');
 
  INSERT INTO EmployeeLicense
-(EmployeeID, LicenseID, RequestID, IsActive, ProductKey)
+(EmployeeID, LicenseID, RequestID, IsActive,
+ ProductKey, Email, StartDate, ExpirationDate, RevokeDate)
 VALUES
-(1, 1, 1, 1, 'DEMO-M365-0001'),
-(2, 1, 2, 1, 'DEMO-M365-0002'),
-(3, 1, 3, 1, 'DEMO-M365-0003'),
-(4, 2, 4, 1, 'DEMO-ADOBE-0001'),
-(1, 3, 5, 1, 'DEMO-INTELLIJ-0001');
+
+-- Microsoft 365: LicenseID 1
+(1, 1, 1, 1, NULL, 'ana.ferreira@empresa.pt',
+ '2025-12-04', '2027-12-31', NULL),
+
+(2, 1, 7, 1, NULL, 'bruno.martins@empresa.pt',
+ '2026-03-10', '2027-12-31', NULL),
+
+-- Adobe Creative Cloud: LicenseID 2
+(3, 2, 3, 1, NULL, 'carla.oliveira@empresa.pt',
+ '2026-01-08', '2027-12-31', NULL),
+
+(4, 2, 9, 1, NULL, 'diogo.pereira@empresa.pt',
+ '2026-04-07', '2027-12-31', NULL),
+
+-- JetBrains IntelliJ: LicenseID 3
+(5, 3, 5, 1, REPLICATE('A', 64), NULL,
+ '2026-02-03', '2027-06-30', NULL),
+
+(1, 3, 11, 1, REPLICATE('B', 64), NULL,
+ '2026-05-09', '2027-06-30', NULL),
+
+-- AutoCAD: LicenseID 4
+(2, 4, 13, 1, REPLICATE('C', 64), NULL,
+ '2026-06-02', '2026-10-31', NULL),
+
+(5, 4, 19, 1, REPLICATE('D', 64), NULL,
+ '2026-09-04', '2026-10-31', NULL),
+
+-- Slack: LicenseID 5
+(5, 5, 15, 1, NULL, 'eva.rodrigues@empresa.pt',
+ '2026-07-15', NULL, NULL),
+
+(2, 5, 21, 1, NULL, 'bruno.martins@empresa.pt',
+ '2026-10-06', NULL, NULL),
+
+-- Visual Studio: LicenseID 6
+(2, 6, 17, 1, REPLICATE('E', 64), NULL,
+ '2026-08-05', '2027-12-31', NULL),
+
+(3, 6, 23, 1, REPLICATE('F', 64), NULL,
+ '2026-11-04', '2027-12-31', NULL);
 
 
--- Consulta de dados
+ INSERT INTO ActivityRegistry
+(EmployeeID, Action, Entity, RegistryDate, Details)
+VALUES
 
-SELECT AdminID, Name, Email, Role
-FROM Administrator;
+-- Atividades sobre pedidos
+(1, 'Create', 'Request', '2025-12-03 09:00:00',
+ 'Criou um pedido de Microsoft 365.'),
 
-SELECT EmployeeID, Name, Email, Department, IsActive
-FROM Employee;
+(7, 'Approve', 'Request', '2025-12-04 11:00:00',
+ 'Aprovou o pedido 1 de Microsoft 365.'),
+
+(8, 'Reject', 'Request', '2025-12-18 15:00:00',
+ 'Rejeitou o pedido 2 por falta de justificação.'),
+
+(3, 'Create', 'Request', '2026-01-05 11:00:00',
+ 'Criou um pedido de Adobe Creative Cloud.'),
+
+(7, 'Approve', 'Request', '2026-01-08 10:00:00',
+ 'Aprovou o pedido 3.'),
+
+(4, 'Create', 'Request', '2026-01-20 14:00:00',
+ 'Criou um pedido de Slack.'),
+
+(7, 'Approve', 'Request', '2026-03-21 12:00:00',
+ 'Aprovou o pedido 8. Aguarda licença.'),
+
+(7, 'Reject', 'Request', '2026-04-20 10:00:00',
+ 'Rejeitou o pedido 10.'),
+
+(8, 'Approve', 'Request', '2026-07-24 09:00:00',
+ 'Aprovou o pedido 16. Aguarda licença.'),
+
+(7, 'Reject', 'Request', '2026-08-22 11:00:00',
+ 'Rejeitou o pedido 18.'),
+
+(9, 'View', 'Request', '2026-09-17 10:00:00',
+ 'Consultou os pedidos pendentes para supervisão.'),
+
+(8, 'Approve', 'Request', '2026-11-19 10:00:00',
+ 'Aprovou o pedido 24. Aguarda atribuição.'),
+
+-- Atividades sobre licenças
+(7, 'Assign', 'EmployeeLicense', '2025-12-04 11:15:00',
+ 'Atribuiu uma licença Microsoft 365 ao colaborador 1.'),
+
+(7, 'Assign', 'EmployeeLicense', '2026-01-08 10:15:00',
+ 'Atribuiu uma licença Adobe ao colaborador 3.'),
+
+(8, 'Assign', 'EmployeeLicense', '2026-02-03 12:15:00',
+ 'Atribuiu uma licença IntelliJ ao colaborador 5.'),
+
+(7, 'View', 'License', '2026-06-10 14:00:00',
+ 'Consultou a disponibilidade de licenças.'),
+
+(9, 'View', 'License', '2026-10-01 09:30:00',
+ 'Consultou a validade das licenças para supervisão.'),
+
+-- Atividades sobre utilizadores e software
+(9, 'View', 'Employee', '2026-10-02 10:00:00',
+ 'Consultou os utilizadores da plataforma.'),
+
+(7, 'View', 'Software', '2026-10-05 11:00:00',
+ 'Consultou o catálogo de software.'),
+
+(8, 'View', 'License', '2026-11-20 15:00:00',
+ 'Consultou o stock disponível de licenças.');
+
+
+ SELECT
+    YEAR(CreationDateTime) AS [Year],
+    MONTH(CreationDateTime) AS [Month],
+    Status,
+    COUNT(*) AS TotalRequests
+FROM Request
+GROUP BY
+    YEAR(CreationDateTime),
+    MONTH(CreationDateTime),
+    Status
+ORDER BY [Year], [Month], Status;
 
 SELECT
     R.RequestID,
     E.Name AS Employee,
     S.Name AS Software,
-    A.Name AS Administrator,
-    R.Urgency,
     R.Status,
-    R.CreationDateTime
+    R.CreationDateTime,
+    R.ConclusionDate,
+    DATEDIFF(
+        MINUTE,
+        R.CreationDateTime,
+        R.ConclusionDate
+    ) / 60.0 AS ResolutionHours
 FROM Request R
 INNER JOIN Employee E ON R.EmployeeID = E.EmployeeID
 INNER JOIN Software S ON R.SoftwareID = S.SoftwareID
-LEFT JOIN Administrator A ON R.AdminID = A.AdminID
-ORDER BY R.RequestID;
+WHERE R.ConclusionDate IS NOT NULL
+ORDER BY R.CreationDateTime;
 
 SELECT
     S.Name AS Software,
-    L.Quantity,
-    L.Stock,
-    L.ExpirationDate
-FROM License L
-INNER JOIN Software S ON L.SoftwareID = S.SoftwareID;
+    COUNT(EL.EmployeeLicenseID) AS TotalAssignments,
+    SUM(CASE WHEN EL.IsActive = 1 THEN 1 ELSE 0 END) AS ActiveAssignments
+FROM Software S
+LEFT JOIN License L ON S.SoftwareID = L.SoftwareID
+LEFT JOIN EmployeeLicense EL ON L.LicenseID = EL.LicenseID
+GROUP BY S.Name
+ORDER BY S.Name;
 
 SELECT
-    E.Name AS Employee,
-    S.Name AS Software,
-    EL.ProductKey,
-	EL.Email,
-    EL.IsActive
-FROM EmployeeLicense EL
-INNER JOIN Employee E ON EL.EmployeeID = E.EmployeeID
-INNER JOIN License L ON EL.LicenseID = L.LicenseID
-INNER JOIN Software S ON L.SoftwareID = S.SoftwareID;
+    E.Name,
+    E.Role,
+    AR.Action,
+    AR.Entity,
+    AR.RegistryDate,
+    AR.Details
+FROM ActivityRegistry AR
+INNER JOIN Employee E ON AR.EmployeeID = E.EmployeeID
+ORDER BY AR.RegistryDate DESC;
