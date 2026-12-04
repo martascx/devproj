@@ -5,7 +5,17 @@ Accept: application/json
 
 ###
 
+POST {{KeyController.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "ana.ferreira@empresa.pt", "password": "Teste-131678!" }
+
+###
+
+@token = colar_aqui_o_token
+
 GET {{KeyController.Api_HostAddress}}/api/software
 Accept: application/json
+Authorization: Bearer {{token}}
 
 ###
