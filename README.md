@@ -93,8 +93,13 @@ No Docker, a chave JWT passa-se na variável `Jwt__Key`.
 | `GET /api/requests?status=Pending` | administradores | todos os pedidos (filtro opcional) |
 | `POST /api/requests/{id}/approve` | administradores | aprova (corpo `{}` ou com `justification`) |
 | `POST /api/requests/{id}/reject` | administradores | rejeita (`justification` obrigatória) |
+| `GET /api/licenses?employeeId=&active=` | administradores | licenças atribuídas (filtros opcionais) |
+| `GET /api/employees` | administradores | utilizadores |
+| `GET /api/activity?employeeId=&take=100` | administradores | registo de atividades, mais recentes primeiro |
 | `GET /api/licenses/mine` | todos | as suas licenças ativas e chaves |
 | `POST /api/licenses/{id}/revoke` | administradores | revoga uma licença atribuída |
+
+O browser só pode chamar a API a partir das origens em `Cors:Origins` (`appsettings.json`).
 
 Regras:
 

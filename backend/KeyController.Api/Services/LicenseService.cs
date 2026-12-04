@@ -20,6 +20,17 @@ public class LicenseService(AppDbContext db)
             .ToListAsync();
     }
 
+    public Task<List<AssignedLicenseDto>> GetAllAsync(int? employeeId, bool? active) =>
+        db.EmployeeLicenses
+            .Where(l => employeeId == null || l.EmployeeId == employeeId)
+            .Where(l => active == null || l.IsActive == active)
+            .OrderBy(l => l.Employee.Name)
+            .ThenBy(l => l.License.Software.Name)
+            .Select(l => new AssignedLicenseDto(
+                l.EmployeeLicenseId, l.EmployeeId, l.Employee.Name, l.License.Software.Name,
+                l.ProductKey, l.Email, l.IsActive, l.StartDate, l.ExpirationDate, l.RevokeDate))
+            .ToListAsync();
+
     public async Task<ServiceResult> RevokeAsync(int employeeLicenseId, int adminId)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);

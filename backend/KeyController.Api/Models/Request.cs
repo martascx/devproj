@@ -25,6 +25,8 @@ public partial class Request
 
     public string? AdminJustification { get; set; }
 
+    public virtual Employee? Admin { get; set; }
+
     public virtual Employee Employee { get; set; } = null!;
 
     public virtual ICollection<EmployeeLicense> EmployeeLicenses { get; set; } = new List<EmployeeLicense>();
