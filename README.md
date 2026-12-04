@@ -54,6 +54,20 @@ Requisitos: .NET SDK 11 e SQL Server LocalDB.
    dotnet run --project backend/KeyController.Api
    ```
 
+### Com Docker
+
+Requisitos: Docker Desktop. Não é preciso .NET nem LocalDB, nem configurar ficheiros.
+
+Arrancar a base de dados e a API (as passwords de desenvolvimento estão no `docker-compose.yml`):
+
+```powershell
+docker compose up --build
+```
+
+A API fica em <http://localhost:5000> (sem Docker é a porta 5073). A base é criada com o `queries.sql` na primeira vez; para a recriar, `docker compose down -v`.
+
+O frontend só arranca com `docker compose --profile frontend up --build`, quando existir a aplicação Angular.
+
 ## Utilização
 
 Fazer login em `POST http://localhost:5073/api/auth/login`:

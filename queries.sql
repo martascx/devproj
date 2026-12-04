@@ -32,7 +32,7 @@ CREATE TABLE Request(
 	RequestID int IDENTITY not null PRIMARY KEY,
 	EmployeeID int not null,
 	SoftwareID int not null,
-	FOREIGN KEY (AdminID) REFERENCES Employee(EmployeeID), --pode ser atribuído um admin depois de o pedido ter sido criado, e isso implica que não possa ser FK
+	AdminID int null, --pode ser atribuído um admin depois de o pedido ter sido criado
 	CreationDateTime datetime not null DEFAULT SYSUTCDATETIME(),
 	Urgency nvarchar(10) not null,
 	Status nvarchar(30) not null,
@@ -42,6 +42,7 @@ CREATE TABLE Request(
 
 	FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
 	FOREIGN KEY (SoftwareID) REFERENCES Software(SoftwareID),
+	FOREIGN KEY (AdminID) REFERENCES Employee(EmployeeID),
 
 	CHECK (Urgency IN ('Low', 'Medium', 'High')),
 	CHECK (Status IN (
