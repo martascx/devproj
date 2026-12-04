@@ -70,6 +70,25 @@ Quem já tinha a base `License` criada antes dos hashes BCrypt tem de a apagar e
 
 No Docker, a chave JWT passa-se na variável `Jwt__Key`.
 
+### Pedidos e licenças
+
+| Endpoint | Quem | O que faz |
+|---|---|---|
+| `POST /api/requests` | todos | cria um pedido: `softwareId`, `urgency` (`Low`, `Medium`, `High`), `justification` |
+| `GET /api/requests/mine` | todos | os próprios pedidos |
+| `GET /api/requests?status=Pending` | administradores | todos os pedidos (filtro opcional) |
+| `POST /api/requests/{id}/approve` | administradores | aprova (corpo `{}` ou com `justification`) |
+| `POST /api/requests/{id}/reject` | administradores | rejeita (`justification` obrigatória) |
+| `GET /api/licenses/mine` | todos | as suas licenças ativas e chaves |
+| `POST /api/licenses/{id}/revoke` | administradores | revoga uma licença atribuída |
+
+Regras:
+
+- Ao aprovar, a API gera a chave e associa-a ao email da empresa de quem pediu. Sem stock, o pedido fica em `Approved - Awaiting License` e pode ser aprovado de novo.
+- Ao revogar, o email deixa de estar associado à chave e o stock é reposto.
+- Cada utilizador pode ter várias licenças do mesmo software, até ao máximo de licenças ativas em `Licenses:MaxActivePerEmployee` (`appsettings.json`, 5).
+- Um administrador não pode aprovar nem rejeitar os próprios pedidos.
+
 ## Equipa
 
 - Afonso Cruz
