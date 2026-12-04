@@ -5,7 +5,7 @@ Accept: application/json
 
 ###
 
-GET {{KeyController.Api_HostAddress}}/weatherforecast/
+GET {{KeyController.Api_HostAddress}}/api/software
 Accept: application/json
 
 ###

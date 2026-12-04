@@ -27,7 +27,29 @@ _A preencher._
 
 ## Configuração
 
-_A preencher._
+Requisitos: .NET SDK 11 e SQL Server LocalDB.
+
+1. Criar a base de dados (a partir da raiz do repositório):
+
+   ```powershell
+   sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -I -f 65001 -i queries.sql
+   ```
+
+2. Criar o ficheiro `backend/KeyController.Api/appsettings.Local.json` (não vai para o Git):
+
+   ```json
+   {
+     "ConnectionStrings": {
+       "License": "Server=(localdb)\\MSSQLLocalDB;Database=License;Trusted_Connection=True;TrustServerCertificate=True"
+     }
+   }
+   ```
+
+3. Correr a API e abrir <http://localhost:5073/api/software>:
+
+   ```powershell
+   dotnet run --project backend/KeyController.Api
+   ```
 
 ## Utilização
 
