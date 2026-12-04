@@ -1,9 +1,10 @@
+# Valores apenas para desenvolvimento local (dados fictícios); não usar em produção
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "${SA_PASSWORD:-KeyController123!}"
+      MSSQL_SA_PASSWORD: "KeyController123!"
     ports:
       - "1433:1433"
     volumes:
@@ -21,7 +22,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      MSSQL_SA_PASSWORD: "${SA_PASSWORD:-KeyController123!}"
+      MSSQL_SA_PASSWORD: "KeyController123!"
     volumes:
       - ./queries.sql:/scripts/queries.sql:ro
     entrypoint:
@@ -43,12 +44,15 @@ services:
     ports:
       - "5000:8080"
     environment:
-      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=License;User Id=sa;Password=${SA_PASSWORD:-KeyController123!};TrustServerCertificate=True;"
+      ConnectionStrings__License: "Server=db,1433;Database=License;User Id=sa;Password=KeyController123!;TrustServerCertificate=True;"
+      Jwt__Key: "chave-apenas-para-desenvolvimento-local-keycontroller"
     depends_on:
       db-init:
         condition: service_completed_successfully
 
   frontend:
+    # Só arranca com --profile frontend, até existir a aplicação Angular
+    profiles: ["frontend"]
     build: ./frontend
     ports:
       - "8080:80"
