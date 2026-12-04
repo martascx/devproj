@@ -74,7 +74,8 @@ CREATE TABLE EmployeeLicense(
 	LicenseID int not null,
 	RequestID int not null,
 	IsActive BIT not null DEFAULT 1,
-	ProductKey nvarchar(50) not null, --teremos que dar hash desta chave
+	ProductKey nvarchar(50) null, --teremos que dar hash desta chave, para as licenças que funcionam por chave
+	Email nvarchar(100) null, --email associado à licença, para as licenças que requerem email
 
 	FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
 	FOREIGN KEY (LicenseID) REFERENCES License(LicenseID),
@@ -210,6 +211,7 @@ SELECT
     E.Name AS Employee,
     S.Name AS Software,
     EL.ProductKey,
+	EL.Email,
     EL.IsActive
 FROM EmployeeLicense EL
 INNER JOIN Employee E ON EL.EmployeeID = E.EmployeeID
