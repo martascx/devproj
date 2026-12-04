@@ -1,0 +1,11 @@
+@KeyController.Api_HostAddress = http://localhost:5073
+
+GET {{KeyController.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{KeyController.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
