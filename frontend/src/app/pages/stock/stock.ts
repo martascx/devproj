@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { isExpired, today } from '../../core/dates';
 import { LicenseStock, Software } from '../../core/models';
 import { exportCsv, ptDate } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
@@ -13,8 +14,6 @@ import { Modal } from '../../shared/modal';
 import { NewSoftwareDialog } from './new-software';
 import { NotifyService } from '../../shared/notify';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 @Component({
   selector: 'app-stock',
@@ -38,6 +37,7 @@ export class StockPage {
     { defaultValue: [] },
   );
 
+  protected readonly isExpired = isExpired;
   protected readonly adding = signal(false);
   protected readonly addingSoftware = signal(false);
   protected readonly saving = signal(false);
@@ -56,7 +56,7 @@ export class StockPage {
       ['Lote', (l) => l.licenseId],
       ['Software', (l) => l.softwareName],
       ['Quantidade', (l) => l.quantity],
-      ['Disponíveis', (l) => l.stock],
+      ['Disponíveis', (l) => (isExpired(l.expirationDate) ? 'Expirado' : l.stock)],
       ['Início', (l) => ptDate(l.startDate)],
       ['Validade', (l) => ptDate(l.expirationDate)],
     ]);

@@ -9,10 +9,6 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly url = environment.apiUrl;
 
-  getSoftware() {
-    return this.http.get<Software[]>(`${this.url}/software`);
-  }
-
   createRequest(request: NewRequest) {
     return this.http.post<{ id: number }>(`${this.url}/requests`, request);
   }

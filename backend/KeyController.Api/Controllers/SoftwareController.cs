@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using KeyController.Api.Data;
 using KeyController.Api.DTOs;
 using KeyController.Api.Models;
@@ -47,4 +48,9 @@ public class SoftwareController(AppDbContext db) : ControllerBase
     }
 }
 
-public record CreateSoftwareDto(string Name, string? Version, string Category, string Company);
+// Tamanhos iguais aos das colunas da tabela Software
+public record CreateSoftwareDto(
+    [Required, StringLength(50)] string Name,
+    [StringLength(10)] string? Version,
+    [Required, StringLength(20)] string Category,
+    [Required, StringLength(20)] string Company);

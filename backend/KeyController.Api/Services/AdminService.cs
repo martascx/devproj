@@ -26,6 +26,9 @@ public class AdminService(AppDbContext db)
 
     public async Task<AdminMetricsDto> GetMetricsAsync()
     {
+        // Lotes e licenças com a validade ultrapassada não contam como stock nem como ativos
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
         var requestsByStatus = await db.Requests
             .AsNoTracking()
             .GroupBy(r => r.Status)
@@ -47,14 +50,15 @@ public class AdminService(AppDbContext db)
             .OrderBy(s => s.Name)
             .Select(s => new SoftwareStockMetricDto(
                 s.Name,
-                s.Licenses.Sum(l => l.Quantity),
-                s.Licenses.Sum(l => l.Stock),
-                s.Licenses.SelectMany(l => l.EmployeeLicenses).Count(el => el.IsActive)))
+                s.Licenses.Where(l => l.ExpirationDate == null || l.ExpirationDate >= today).Sum(l => l.Quantity),
+                s.Licenses.Where(l => l.ExpirationDate == null || l.ExpirationDate >= today).Sum(l => l.Stock),
+                s.Licenses.SelectMany(l => l.EmployeeLicenses)
+                    .Count(el => el.IsActive && (el.ExpirationDate == null || el.ExpirationDate >= today))))
             .ToListAsync();
 
         var totalActiveLicenses = await db.EmployeeLicenses
             .AsNoTracking()
-            .CountAsync(el => el.IsActive);
+            .CountAsync(el => el.IsActive && (el.ExpirationDate == null || el.ExpirationDate >= today));
 
         return new AdminMetricsDto(
             TotalRequests: requestsByStatus.Sum(x => x.Count),

@@ -4,6 +4,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth.service';
+import { isExpired } from '../../core/dates';
 import { CountersService } from '../../core/counters.service';
 import { AdminMetrics, LicenseStock, MyLicense, RequestItem, roleLabels } from '../../core/models';
 import { StatusBadge, statusLabels } from '../../shared/badges';
@@ -58,10 +59,10 @@ export class Home {
   );
   protected readonly urgent = computed(() => this.counters.toDecide().filter((r) => r.urgency === 'High').length);
 
-  // Software com 2 ou menos licenças livres (somando os lotes)
+  // Software com 2 ou menos licenças livres (somando os lotes ainda válidos)
   protected readonly lowStock = computed(() => {
     const bySoftware = new Map<string, number>();
-    for (const l of this.lots.value()) bySoftware.set(l.softwareName, (bySoftware.get(l.softwareName) ?? 0) + l.stock);
+    for (const l of this.lots.value().filter((lot) => !isExpired(lot.expirationDate))) bySoftware.set(l.softwareName, (bySoftware.get(l.softwareName) ?? 0) + l.stock);
     return [...bySoftware.entries()]
       .filter(([, stock]) => stock <= 2)
       .map(([name, stock]) => ({ name, stock }))

@@ -9,8 +9,9 @@
 <div class="toolbar">
   <app-search [table]="table" placeholder="Pesquisar por colaborador, software ou email" />
   <select aria-label="Mostrar" [ngModel]="active()" (ngModelChange)="active.set($event)">
-    <option value="true">Ativas</option>
-    <option value="false">Revogadas</option>
+    <option value="active">Ativas</option>
+    <option value="expired">Expiradas</option>
+    <option value="revoked">Revogadas</option>
     <option value="">Todas</option>
   </select>
 </div>
@@ -46,14 +47,14 @@
             <td class="nowrap">{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
             <td class="nowrap">{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</td>
             <td>
-              @if (l.isActive) {
-                <span class="badge success">Ativa</span>
-              } @else {
-                <span class="badge danger">Revogada {{ l.revokeDate | date: 'dd/MM/yyyy' }}</span>
+              @switch (state(l)) {
+                @case ('active') { <span class="badge success">Ativa</span> }
+                @case ('expired') { <span class="badge warning">Expirada</span> }
+                @case ('revoked') { <span class="badge danger">Revogada {{ l.revokeDate | date: 'dd/MM/yyyy' }}</span> }
               }
             </td>
             <td>
-              @if (l.isActive) {
+              @if (state(l) === 'active') {
                 <button class="small secondary" (click)="revoking.set(l)">Revogar</button>
               }
             </td>

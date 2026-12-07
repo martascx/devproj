@@ -3,10 +3,9 @@ import { Component, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
+import { today } from '../../core/dates';
 import { Modal } from '../../shared/modal';
 import { NotifyService } from '../../shared/notify';
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 // Chefe de equipa: põe um software novo no catálogo e cria logo o lote de licenças
 @Component({

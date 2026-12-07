@@ -5,12 +5,16 @@ import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
+import { isExpired } from '../../core/dates';
 import { AssignedLicense } from '../../core/models';
 import { exportCsv, ptDate } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
 import { Modal } from '../../shared/modal';
 import { NotifyService } from '../../shared/notify';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
+
+type LicenseState = 'active' | 'expired' | 'revoked';
+const stateLabels: Record<LicenseState, string> = { active: 'Ativa', expired: 'Expirada', revoked: 'Revogada' };
 
 @Component({
   selector: 'app-assigned-licenses',
@@ -21,13 +25,13 @@ export class AssignedLicenses {
   private readonly api = inject(ApiService);
   private readonly notify = inject(NotifyService);
 
-  // 'true' = ativas, 'false' = revogadas, '' = todas
-  protected readonly active = signal('true');
+  // Filtro por estado: ativas, expiradas, revogadas ou todas
+  protected readonly active = signal<'' | LicenseState>('active');
   protected readonly licenses = httpResource<AssignedLicense[]>(() => `${environment.apiUrl}/licenses/assigned`, {
     defaultValue: [],
   });
   private readonly filtered = computed(() =>
-    this.licenses.value().filter((l) => this.active() === '' || String(l.isActive) === this.active()),
+    this.licenses.value().filter((l) => this.active() === '' || this.state(l) === this.active()),
   );
   protected readonly table = tableState(
     () => this.filtered(),
@@ -38,6 +42,11 @@ export class AssignedLicenses {
   protected readonly revoking = signal<AssignedLicense | null>(null);
   protected readonly saving = signal(false);
 
+  state(license: AssignedLicense): LicenseState {
+    if (!license.isActive) return 'revoked';
+    return isExpired(license.expirationDate) ? 'expired' : 'active';
+  }
+
   export() {
     exportCsv('licencas-atribuidas', this.table.all(), [
       ['Colaborador', (l) => l.employeeName],
@@ -45,7 +54,7 @@ export class AssignedLicenses {
       ['Email', (l) => l.email],
       ['Início', (l) => ptDate(l.startDate)],
       ['Validade', (l) => ptDate(l.expirationDate)],
-      ['Estado', (l) => (l.isActive ? 'Ativa' : 'Revogada')],
+      ['Estado', (l) => stateLabels[this.state(l)]],
       ['Revogada em', (l) => ptDate(l.revokeDate)],
     ]);
   }
