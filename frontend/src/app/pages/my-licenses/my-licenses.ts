@@ -10,7 +10,7 @@ import { MyLicense } from '../../core/models';
   templateUrl: './my-licenses.html',
 })
 export class MyLicenses {
-  protected readonly licenses = httpResource<MyLicense[]>(() => `${environment.apiUrl}/licenses/mine`, {
+  protected readonly licenses = httpResource<MyLicense[]>(() => `${environment.apiUrl}/licenses/my`, {
     defaultValue: [],
   });
   protected readonly copied = signal<number | null>(null);

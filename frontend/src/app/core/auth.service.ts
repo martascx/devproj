@@ -18,6 +18,7 @@ export class AuthService {
     const role = this.session()?.role;
     return role === 'Administrator' || role === 'Superadministrator';
   });
+  readonly isAdministrator = computed(() => this.session()?.role === 'Administrator');
   readonly isChief = computed(() => this.session()?.role === 'Superadministrator');
   // ID do utilizador, lido do token ("sub")
   readonly employeeId = computed(() => {

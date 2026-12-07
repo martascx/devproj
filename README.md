@@ -97,18 +97,23 @@ No Docker, a chave JWT passa-se na variável `Jwt__Key`.
 
 | Endpoint | Quem | O que faz |
 |---|---|---|
+| `GET /api/software` | todos | catálogo de software |
+| `POST /api/software` | administradores e chefe | adiciona software: `name`, `version`, `category`, `company` |
 | `POST /api/requests` | todos | cria um pedido: `softwareId`, `urgency` (`Low`, `Medium`, `High`), `justification` |
-| `GET /api/requests/mine` | todos | os próprios pedidos |
-| `GET /api/requests?status=Pending` | administradores | todos os pedidos (filtro opcional) |
-| `POST /api/requests/{id}/approve` | administradores | aprova (corpo `{}` ou com `justification`) |
-| `POST /api/requests/{id}/reject` | administradores | rejeita (`justification` obrigatória) |
-| `GET /api/licenses?employeeId=&active=` | administradores | licenças atribuídas (filtros opcionais) |
-| `GET /api/employees` | administradores | utilizadores |
-| `GET /api/activity?employeeId=&take=100` | administradores | registo de atividades, mais recentes primeiro |
-| `GET /api/licenses/mine` | todos | as suas licenças ativas e chaves |
-| `POST /api/licenses/{id}/revoke` | administradores | revoga uma licença atribuída |
+| `GET /api/requests/my?status=` | todos | os próprios pedidos |
+| `GET /api/requests?status=Pending` | administrador | todos os pedidos (filtro opcional) |
+| `PUT /api/requests/{id}/approve` | administrador | aprova (corpo `{}` ou com `justification`) |
+| `PUT /api/requests/{id}/reject` | administrador | rejeita (`justification` obrigatória) |
+| `GET /api/licenses/my` | todos | as suas licenças ativas e chaves |
+| `GET /api/licenses` | administradores e chefe | stock de licenças por lote |
+| `POST /api/licenses` | chefe | cria um lote: `softwareId`, `quantity`, `startDate`, `expirationDate` |
+| `GET /api/licenses/assigned` | administrador | licenças atribuídas |
+| `PUT /api/licenses/assigned/{id}/revoke` | administrador | revoga uma licença atribuída |
+| `GET /api/admin/metrics` | chefe | indicadores (pedidos, tempo médio, stock) |
+| `GET /api/admin/employees` | chefe | utilizadores |
+| `GET /api/admin/activity?entity=` | chefe | registo de atividades, mais recentes primeiro |
 
-O browser só pode chamar a API a partir das origens em `Cors:Origins` (`appsettings.json`).
+O browser só pode chamar a API a partir de `http://localhost:4200` (Angular) e `http://localhost:8080` (Docker).
 
 Regras:
 

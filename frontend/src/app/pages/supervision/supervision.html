@@ -4,64 +4,78 @@
   <div class="message error">Não foi possível carregar os dados.</div>
 } @else if (loading()) {
   <p class="muted">A carregar...</p>
-} @else {
+} @else if (metrics.value(); as m) {
   <section class="stats">
-    <div class="card stat"><span>Pendentes</span><strong class="warning">{{ summary().pending }}</strong></div>
-    <div class="card stat"><span>À espera de licença</span><strong class="info">{{ summary().awaiting }}</strong></div>
-    <div class="card stat"><span>Concluídos</span><strong class="success">{{ summary().completed }}</strong></div>
-    <div class="card stat"><span>Rejeitados</span><strong class="danger">{{ summary().rejected }}</strong></div>
+    <div class="card stat"><span>Total de pedidos</span><strong>{{ m.totalRequests }}</strong></div>
+    <div class="card stat"><span>Pendentes</span><strong class="warning">{{ m.pendingRequests }}</strong></div>
+    <div class="card stat"><span>À espera de licença</span><strong class="info">{{ m.awaitingLicenseRequests }}</strong></div>
+    <div class="card stat"><span>Licenças ativas</span><strong class="success">{{ m.totalActiveLicenses }}</strong></div>
     <div class="card stat">
       <span>Tempo médio de resposta</span>
-      <strong>{{ summary().averageDays === null ? '—' : (summary().averageDays | number: '1.0-1') + ' dias' }}</strong>
+      <strong>{{ averageDays() | number: '1.0-1' }} dias</strong>
     </div>
   </section>
 
-  <h2>Desempenho por administrador</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Administrador</th><th>Papel</th><th>Decisões</th><th>Aprovados</th>
-        <th>Rejeitados</th><th>Taxa de aprovação</th><th>Tempo médio</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (p of performance(); track p.admin.employeeId) {
-        <tr>
-          <td>{{ p.admin.name }}</td>
-          <td>{{ roleLabels[p.admin.role] }}</td>
-          <td>{{ p.decided }}</td>
-          <td>{{ p.approved }}</td>
-          <td>{{ p.rejected }}</td>
-          <td>{{ p.approvalRate === null ? '—' : (p.approvalRate | number: '1.0-0') + '%' }}</td>
-          <td>{{ p.averageDays === null ? '—' : (p.averageDays | number: '1.0-1') + ' dias' }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+  <div class="columns">
+    <div>
+      <h2>Pedidos por estado</h2>
+      <table>
+        <thead><tr><th>Estado</th><th>Pedidos</th></tr></thead>
+        <tbody>
+          @for (s of m.requestsByStatus; track s.status) {
+            <tr><td><app-status [status]="s.status" /></td><td>{{ s.count }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
-  <div class="heading">
-    <h2>Pedidos parados</h2>
-    <label for="days">Em aberto há pelo menos</label>
-    <input id="days" type="number" min="0" [ngModel]="staleDays()" (ngModelChange)="staleDays.set(+$event || 0)" />
-    <span>dias</span>
+    <div>
+      <h2>Decisões por administrador</h2>
+      <table>
+        <thead>
+          <tr><th>Administrador</th><th>Aprovou</th><th>Rejeitou</th><th>Aprovação</th><th>Revogou</th></tr>
+        </thead>
+        <tbody>
+          @for (p of performance(); track p.name) {
+            <tr>
+              <td>{{ p.name }}</td>
+              <td>{{ p.approved }}</td>
+              <td>{{ p.rejected }}</td>
+              <td>{{ p.approvalRate === null ? '—' : (p.approvalRate | number: '1.0-0') + '%' }}</td>
+              <td>{{ p.revoked }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="muted">Sem decisões registadas.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </div>
+
+  <h2>Stock por software</h2>
   <table>
     <thead>
-      <tr><th>N.º</th><th>Colaborador</th><th>Software</th><th>Urgência</th><th>Estado</th><th>Criado</th><th>Dias</th></tr>
+      <tr><th>Software</th><th>Total</th><th>Disponíveis</th><th>Em uso</th><th>Ocupação</th></tr>
     </thead>
     <tbody>
-      @for (r of stale(); track r.requestId) {
+      @for (s of m.stockBySoftware; track s.softwareName) {
         <tr>
-          <td>{{ r.requestId }}</td>
-          <td>{{ r.employeeName }}</td>
-          <td>{{ r.softwareName }}</td>
-          <td><app-urgency [urgency]="r.urgency" /></td>
-          <td><app-status [status]="r.status" /></td>
-          <td>{{ r.creationDateTime | date: 'dd/MM/yyyy' }}</td>
-          <td><strong>{{ r.days }}</strong></td>
+          <td>{{ s.softwareName }}</td>
+          <td>{{ s.totalQuantity }}</td>
+          <td>
+            <span class="badge" [class.success]="s.availableStock > 0" [class.danger]="s.availableStock === 0">
+              {{ s.availableStock }}
+            </span>
+          </td>
+          <td>{{ s.activeUsers }}</td>
+          <td>
+            @if (s.totalQuantity) {
+              <div class="bar"><div [style.width.%]="(1 - s.availableStock / s.totalQuantity) * 100"></div></div>
+            } @else {
+              <span class="muted">Sem licenças</span>
+            }
+          </td>
         </tr>
-      } @empty {
-        <tr><td colspan="7" class="muted">Não há pedidos parados.</td></tr>
       }
     </tbody>
   </table>

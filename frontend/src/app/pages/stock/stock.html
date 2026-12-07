@@ -1,0 +1,74 @@
+<div class="title">
+  <h1>Stock de licenças</h1>
+  @if (auth.isChief() && !adding()) {
+    <button class="secondary" (click)="openAdd()">+ Novo lote</button>
+  }
+</div>
+
+@if (success()) {
+  <div class="message success">{{ success() }}</div>
+}
+@if (error()) {
+  <div class="message error">{{ error() }}</div>
+}
+
+@if (adding()) {
+  <form class="card" (ngSubmit)="submit()">
+    <h2>Disponibilizar novo lote de licenças</h2>
+    <div class="grid">
+      <div>
+        <label for="software">Software</label>
+        <select id="software" name="software" [(ngModel)]="softwareId" required>
+          <option [ngValue]="null" disabled>Escolha o software</option>
+          @for (s of software.value(); track s.softwareId) {
+            <option [ngValue]="s.softwareId">{{ s.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="quantity">Quantidade</label>
+        <input id="quantity" name="quantity" type="number" min="1" max="10000" [(ngModel)]="quantity" required />
+      </div>
+      <div>
+        <label for="start">Início</label>
+        <input id="start" name="start" type="date" [(ngModel)]="startDate" required />
+      </div>
+      <div>
+        <label for="expiration">Validade (vazio = sem validade)</label>
+        <input id="expiration" name="expiration" type="date" [(ngModel)]="expirationDate" />
+      </div>
+    </div>
+    <div class="actions">
+      <button type="submit" [disabled]="saving() || !softwareId || quantity < 1 || !startDate">Criar lote</button>
+      <button type="button" class="secondary" (click)="adding.set(false)">Cancelar</button>
+    </div>
+  </form>
+}
+
+@if (lots.error()) {
+  <div class="message error">Não foi possível carregar o stock.</div>
+} @else if (lots.isLoading()) {
+  <p class="muted">A carregar...</p>
+} @else {
+  <table>
+    <thead>
+      <tr><th>Lote</th><th>Software</th><th>Quantidade</th><th>Disponíveis</th><th>Início</th><th>Validade</th></tr>
+    </thead>
+    <tbody>
+      @for (l of lots.value(); track l.licenseId) {
+        <tr>
+          <td>{{ l.licenseId }}</td>
+          <td>{{ l.softwareName }}</td>
+          <td>{{ l.quantity }}</td>
+          <td>
+            <span class="badge" [class.success]="l.stock > 0" [class.danger]="l.stock === 0">{{ l.stock }}</span>
+          </td>
+          <td>{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
+          <td>{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="muted">Não há lotes de licenças.</td></tr>
+      }
+    </tbody>
+  </table>
+}

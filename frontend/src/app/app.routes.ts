@@ -23,8 +23,14 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/my-licenses/my-licenses').then((m) => m.MyLicenses),
       },
       {
-        path: 'admin',
+        path: 'stock',
         canActivate: [roleGuard('Administrator', 'Superadministrator')],
+        loadComponent: () => import('./pages/stock/stock').then((m) => m.StockPage),
+      },
+      // Operação diária: só o Administrador
+      {
+        path: 'admin',
+        canActivate: [roleGuard('Administrator')],
         children: [
           {
             path: 'requests',
@@ -35,6 +41,17 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./pages/assigned-licenses/assigned-licenses').then((m) => m.AssignedLicenses),
           },
+        ],
+      },
+      // Supervisão: só o chefe de equipa
+      {
+        path: 'chief',
+        canActivate: [roleGuard('Superadministrator')],
+        children: [
+          {
+            path: 'supervision',
+            loadComponent: () => import('./pages/supervision/supervision').then((m) => m.Supervision),
+          },
           {
             path: 'employees',
             loadComponent: () => import('./pages/employees/employees').then((m) => m.Employees),
@@ -44,11 +61,6 @@ export const routes: Routes = [
             loadComponent: () => import('./pages/activity/activity').then((m) => m.ActivityPage),
           },
         ],
-      },
-      {
-        path: 'chief/supervision',
-        canActivate: [roleGuard('Superadministrator')],
-        loadComponent: () => import('./pages/supervision/supervision').then((m) => m.Supervision),
       },
     ],
   },

@@ -5,9 +5,7 @@
 .warning { color: var(--warning); }
 .info { color: var(--info); }
 .success { color: var(--success); }
-.danger { color: var(--danger); }
 h2 { margin-top: 1.75rem; }
-.heading { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin: 1.75rem 0 0.75rem; }
-.heading h2 { margin: 0 1rem 0 0; }
-.heading label { margin: 0; font-weight: normal; color: var(--muted); }
-.heading input { width: 5rem; margin: 0; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 1.5rem; }
+.bar { height: 8px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; min-width: 80px; }
+.bar div { height: 100%; background: var(--primary); }

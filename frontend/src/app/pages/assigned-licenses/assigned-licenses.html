@@ -29,7 +29,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (l of licenses.value(); track l.employeeLicenseId) {
+      @for (l of filtered(); track l.employeeLicenseId) {
         <tr>
           <td>{{ l.employeeName }}</td>
           <td>{{ l.softwareName }}</td>

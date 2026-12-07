@@ -1,11 +1,11 @@
 <h1>Registo de atividade</h1>
 
 <div class="filters">
-  <label for="employee">Utilizador</label>
-  <select id="employee" [ngModel]="employeeId()" (ngModelChange)="employeeId.set($event)">
-    <option value="">Todos</option>
-    @for (e of employees.value(); track e.employeeId) {
-      <option [value]="e.employeeId">{{ e.name }}</option>
+  <label for="entity">Sobre</label>
+  <select id="entity" [ngModel]="entity()" (ngModelChange)="entity.set($event)">
+    <option value="">Tudo</option>
+    @for (e of entities; track e[0]) {
+      <option [value]="e[0]">{{ e[1] }}</option>
     }
   </select>
 </div>
@@ -17,19 +17,20 @@
 } @else {
   <table>
     <thead>
-      <tr><th>Data</th><th>Utilizador</th><th>Ação</th><th>Sobre</th><th>Detalhes</th></tr>
+      <tr><th>Data</th><th>Utilizador</th><th>Papel</th><th>Ação</th><th>Sobre</th><th>Detalhes</th></tr>
     </thead>
     <tbody>
       @for (a of activity.value(); track a.registryId) {
         <tr>
           <td>{{ a.registryDate | date: 'dd/MM/yyyy HH:mm' }}</td>
           <td>{{ a.employeeName }}</td>
+          <td>{{ roleLabels[a.employeeRole] ?? a.employeeRole }}</td>
           <td>{{ actionLabels[a.action] ?? a.action }}</td>
           <td>{{ entityLabels[a.entity] ?? a.entity }}</td>
           <td>{{ a.details }}</td>
         </tr>
       } @empty {
-        <tr><td colspan="5" class="muted">Sem registos.</td></tr>
+        <tr><td colspan="6" class="muted">Sem registos.</td></tr>
       }
     </tbody>
   </table>

@@ -1,4 +1,9 @@
-<h1>Software disponível</h1>
+<div class="title">
+  <h1>Software disponível</h1>
+  @if (auth.isAdmin() && !adding()) {
+    <button class="secondary" (click)="openAdd()">+ Adicionar software</button>
+  }
+</div>
 
 @if (success()) {
   <div class="message success">{{ success() }}</div>
@@ -7,8 +12,41 @@
   <div class="message error">{{ error() }}</div>
 }
 
+@if (adding()) {
+  <form class="card" (ngSubmit)="submitSoftware()">
+    <h2>Adicionar software ao catálogo</h2>
+    <div class="grid">
+      <div>
+        <label for="name">Nome</label>
+        <input id="name" name="name" [(ngModel)]="newSoftware.name" maxlength="50" required />
+      </div>
+      <div>
+        <label for="version">Versão (opcional)</label>
+        <input id="version" name="version" [(ngModel)]="newSoftware.version" maxlength="10" />
+      </div>
+      <div>
+        <label for="category">Categoria</label>
+        <input id="category" name="category" [(ngModel)]="newSoftware.category" maxlength="20" required />
+      </div>
+      <div>
+        <label for="company">Empresa</label>
+        <input id="company" name="company" [(ngModel)]="newSoftware.company" maxlength="20" required />
+      </div>
+    </div>
+    <div class="actions">
+      <button
+        type="submit"
+        [disabled]="saving() || !newSoftware.name.trim() || !newSoftware.category.trim() || !newSoftware.company.trim()"
+      >
+        Adicionar
+      </button>
+      <button type="button" class="secondary" (click)="adding.set(false)">Cancelar</button>
+    </div>
+  </form>
+}
+
 @if (selected(); as software) {
-  <form class="card" (ngSubmit)="submit()">
+  <form class="card" (ngSubmit)="submitRequest()">
     <h2>Pedir licença de {{ software.name }}</h2>
 
     <label for="urgency">Urgência</label>
@@ -30,7 +68,9 @@
   </form>
 }
 
-@if (loading()) {
+@if (software.error()) {
+  <div class="message error">Não foi possível carregar o software.</div>
+} @else if (software.isLoading()) {
   <p class="muted">A carregar...</p>
 } @else {
   <table>
@@ -38,13 +78,13 @@
       <tr><th>Nome</th><th>Versão</th><th>Categoria</th><th>Empresa</th><th></th></tr>
     </thead>
     <tbody>
-      @for (item of software(); track item.softwareId) {
+      @for (item of software.value(); track item.softwareId) {
         <tr>
           <td>{{ item.name }}</td>
           <td>{{ item.version ?? '—' }}</td>
           <td>{{ item.category }}</td>
           <td>{{ item.company }}</td>
-          <td><button class="secondary" (click)="open(item)">Pedir licença</button></td>
+          <td><button class="secondary small" (click)="open(item)">Pedir licença</button></td>
         </tr>
       } @empty {
         <tr><td colspan="5" class="muted">Não há software registado.</td></tr>

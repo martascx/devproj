@@ -12,7 +12,7 @@ import { StatusBadge, UrgencyBadge } from '../../shared/badges';
   templateUrl: './my-requests.html',
 })
 export class MyRequests {
-  protected readonly requests = httpResource<RequestItem[]>(() => `${environment.apiUrl}/requests/mine`, {
+  protected readonly requests = httpResource<RequestItem[]>(() => `${environment.apiUrl}/requests/my`, {
     defaultValue: [],
   });
 }

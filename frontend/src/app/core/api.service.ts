@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { NewRequest, Software } from './models';
+import { NewLicenseBatch, NewRequest, NewSoftware, Software } from './models';
 
 // Chamadas à API que alteram dados ou não são listas (o token é acrescentado pelo interceptor)
 @Injectable({ providedIn: 'root' })
@@ -18,14 +18,22 @@ export class ApiService {
   }
 
   approveRequest(id: number, justification: string | null) {
-    return this.http.post<{ id: number }>(`${this.url}/requests/${id}/approve`, { justification });
+    return this.http.put<{ id: number }>(`${this.url}/requests/${id}/approve`, { justification });
   }
 
   rejectRequest(id: number, justification: string) {
-    return this.http.post<{ id: number }>(`${this.url}/requests/${id}/reject`, { justification });
+    return this.http.put<{ id: number }>(`${this.url}/requests/${id}/reject`, { justification });
   }
 
   revokeLicense(id: number) {
-    return this.http.post<{ id: number }>(`${this.url}/licenses/${id}/revoke`, {});
+    return this.http.put<{ id: number }>(`${this.url}/licenses/assigned/${id}/revoke`, {});
+  }
+
+  createSoftware(software: NewSoftware) {
+    return this.http.post<Software>(`${this.url}/software`, software);
+  }
+
+  createLicenseBatch(batch: NewLicenseBatch) {
+    return this.http.post<{ id: number }>(`${this.url}/licenses`, batch);
   }
 }

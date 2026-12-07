@@ -55,6 +55,7 @@ export interface MyLicense {
 
 export interface AssignedLicense {
   employeeLicenseId: number;
+  requestId: number;
   employeeId: number;
   employeeName: string;
   softwareName: string;
@@ -77,10 +78,44 @@ export interface Employee {
 
 export interface Activity {
   registryId: number;
-  employeeId: number;
   employeeName: string;
+  employeeRole: Role;
   action: string;
   entity: string;
   registryDate: string;
   details: string;
+}
+
+export interface LicenseStock {
+  licenseId: number;
+  softwareId: number;
+  softwareName: string;
+  quantity: number;
+  stock: number;
+  startDate: string | null;
+  expirationDate: string | null;
+}
+
+export interface NewLicenseBatch {
+  softwareId: number;
+  quantity: number;
+  startDate: string;
+  expirationDate: string | null;
+}
+
+export interface NewSoftware {
+  name: string;
+  version: string | null;
+  category: string;
+  company: string;
+}
+
+export interface AdminMetrics {
+  totalRequests: number;
+  pendingRequests: number;
+  awaitingLicenseRequests: number;
+  averageResolutionHours: number;
+  totalActiveLicenses: number;
+  requestsByStatus: { status: string; count: number }[];
+  stockBySoftware: { softwareName: string; totalQuantity: number; availableStock: number; activeUsers: number }[];
 }

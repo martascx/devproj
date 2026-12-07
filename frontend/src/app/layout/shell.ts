@@ -17,9 +17,11 @@ const menu: MenuItem[] = [
   { path: '/my-licenses', label: 'As minhas licenças', access: 'all' },
   { path: '/admin/requests', label: 'Pedidos', access: 'admin' },
   { path: '/admin/licenses', label: 'Licenças atribuídas', access: 'admin' },
-  { path: '/admin/employees', label: 'Utilizadores', access: 'admin' },
-  { path: '/admin/activity', label: 'Atividade', access: 'admin' },
+  { path: '/stock', label: 'Stock de licenças', access: 'admin' },
   { path: '/chief/supervision', label: 'Supervisão da equipa', access: 'chief' },
+  { path: '/stock', label: 'Stock e lotes', access: 'chief' },
+  { path: '/chief/employees', label: 'Utilizadores', access: 'chief' },
+  { path: '/chief/activity', label: 'Atividade', access: 'chief' },
 ];
 
 @Component({
@@ -38,7 +40,7 @@ export class Shell {
     menu.filter(
       (item) =>
         item.access === 'all' ||
-        (item.access === 'admin' && this.auth.isAdmin()) ||
+        (item.access === 'admin' && this.auth.isAdministrator()) ||
         (item.access === 'chief' && this.auth.isChief()),
     ),
   );

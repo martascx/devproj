@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
@@ -15,11 +15,13 @@ import { AssignedLicense } from '../../core/models';
 export class AssignedLicenses {
   private readonly api = inject(ApiService);
 
-  // 'true' = ativas, 'false' = revogadas, '' = todas
+  // 'true' = ativas, 'false' = revogadas, '' = todas (filtro feito no browser)
   protected readonly active = signal('true');
-  protected readonly licenses = httpResource<AssignedLicense[]>(
-    () => `${environment.apiUrl}/licenses${this.active() ? `?active=${this.active()}` : ''}`,
-    { defaultValue: [] },
+  protected readonly licenses = httpResource<AssignedLicense[]>(() => `${environment.apiUrl}/licenses/assigned`, {
+    defaultValue: [],
+  });
+  protected readonly filtered = computed(() =>
+    this.licenses.value().filter((l) => this.active() === '' || String(l.isActive) === this.active()),
   );
   protected readonly error = signal('');
   protected readonly success = signal('');

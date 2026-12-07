@@ -9,7 +9,7 @@ import { Employee, roleLabels } from '../../core/models';
 })
 export class Employees {
   protected readonly roleLabels = roleLabels;
-  protected readonly employees = httpResource<Employee[]>(() => `${environment.apiUrl}/employees`, {
+  protected readonly employees = httpResource<Employee[]>(() => `${environment.apiUrl}/admin/employees`, {
     defaultValue: [],
   });
 }
