@@ -126,6 +126,9 @@ button.secondary { background: transparent; color: var(--primary); }
 button.secondary:hover:not(:disabled) { background: var(--info-bg); color: var(--primary); }
 button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 button.small { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
+button.icon-button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; }
+button.icon-button:hover:not(:disabled) { background: var(--surface-alt); border-color: var(--primary); color: var(--primary); }
+button.with-icon { display: inline-flex; align-items: center; gap: 0.45rem; }
 .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
 .message { padding: 0.6rem 0.9rem; border-radius: 6px; margin-bottom: 1rem; }
@@ -176,3 +179,7 @@ a.stat:hover { border-color: var(--primary); transform: translateY(-2px); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 1rem; }
+
+fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem 0; margin: 0 0 1rem; }
+legend { padding: 0 0.4rem; font-weight: 600; color: var(--primary); }
+p.intro { margin-top: 0; }

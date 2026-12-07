@@ -3,11 +3,13 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { Employee, roleLabels } from '../../core/models';
+import { exportCsv } from '../../shared/csv';
+import { Icon } from '../../shared/icon';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 @Component({
   selector: 'app-employees',
-  imports: [FormsModule, Pager, Search, Skeleton, SortHeader],
+  imports: [FormsModule, Icon, Pager, Search, Skeleton, SortHeader],
   templateUrl: './employees.html',
 })
 export class Employees {
@@ -25,4 +27,14 @@ export class Employees {
     (e) => `${e.name} ${e.email} ${e.department}`,
     { sort: 'name' },
   );
+
+  export() {
+    exportCsv('utilizadores', this.table.all(), [
+      ['Nome', (e) => e.name],
+      ['Email', (e) => e.email],
+      ['Papel', (e) => roleLabels[e.role]],
+      ['Departamento', (e) => e.department],
+      ['Estado', (e) => (e.isActive ? 'Ativo' : 'Inativo')],
+    ]);
+  }
 }

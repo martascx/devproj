@@ -1,11 +1,15 @@
 <header class="page-header">
   <div>
-    <h1>Stock de licenças</h1>
-    <p class="muted">Lotes de licenças comprados e quantas ainda estão livres para atribuir.</p>
+    <h1>{{ auth.isChief() ? 'Software e stock' : 'Stock de licenças' }}</h1>
+    <p class="muted">Lotes de licenças e quantas ainda estão livres para atribuir.</p>
   </div>
-  @if (auth.isChief()) {
-    <button class="secondary" (click)="openAdd()">+ Novo lote</button>
-  }
+  <div class="actions">
+    <button type="button" class="secondary with-icon" (click)="export()"><app-icon name="download" /> Exportar CSV</button>
+    @if (auth.isChief()) {
+      <button class="secondary" (click)="openAdd()">+ Novo lote</button>
+      <button (click)="addingSoftware.set(true)">+ Novo software</button>
+    }
+  </div>
 </header>
 
 <div class="toolbar">
@@ -84,4 +88,8 @@
       </div>
     </form>
   </app-modal>
+}
+
+@if (addingSoftware()) {
+  <app-new-software (close)="addingSoftware.set(false)" (created)="softwareCreated()" />
 }

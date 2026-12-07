@@ -1,29 +1,61 @@
 <aside>
-  <div class="brand"><span class="logo" aria-hidden="true">K</span> Key Controller</div>
+  <a class="brand" routerLink="/home"><span class="logo" aria-hidden="true">N</span> Nactive</a>
   <nav aria-label="Menu principal">
     @for (item of menu(); track item.label; let i = $index) {
       @if (item.access !== 'all' && (i === 0 || menu()[i - 1].access !== item.access)) {
-        <div class="section">{{ item.access === 'admin' ? 'Administração' : 'Chefe de equipa' }}</div>
+        <div class="section">{{ item.access === 'admin' ? 'Administração' : 'Gestão da equipa' }}</div>
       }
       <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
         <app-icon [name]="item.icon" />
-        {{ item.label }}
+        <span class="label">{{ item.label }}</span>
+        @if (item.count && counters.toDecide().length) {
+          <span class="count" [attr.aria-label]="counters.toDecide().length + ' por decidir'">
+            {{ counters.toDecide().length }}
+          </span>
+        }
       </a>
     }
   </nav>
-  <div class="user">
-    <div class="profile">
-      <span class="avatar" aria-hidden="true">{{ initials() }}</span>
-      <div>
-        <strong>{{ auth.user()?.name }}</strong>
-        <span>{{ roleLabel() }}</span>
-      </div>
-    </div>
-    <app-theme-toggle />
-    <button class="logout" (click)="auth.logout()"><app-icon name="logout" /> Sair</button>
-  </div>
+  <p class="footer">Uso interno</p>
 </aside>
 
-<main>
-  <router-outlet />
-</main>
+<div class="content">
+  <header class="topbar">
+    <span class="muted date">{{ today | date: 'fullDate' }}</span>
+    <div class="topbar-actions">
+      <app-theme-toggle />
+      <div class="user">
+        <button
+          type="button"
+          class="user-button"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="userMenu()"
+          (click)="userMenu.set(!userMenu())"
+        >
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="who">
+            <strong>{{ auth.user()?.name }}</strong>
+            <small>{{ roleLabel() }}</small>
+          </span>
+          <app-icon name="chevron" />
+        </button>
+        @if (userMenu()) {
+          <div class="click-away" (click)="userMenu.set(false)"></div>
+          <div class="user-menu" role="menu">
+            <div class="user-menu-header">
+              <strong>{{ auth.user()?.name }}</strong>
+              <span class="muted">{{ roleLabel() }}</span>
+            </div>
+            <button type="button" role="menuitem" class="menu-item" (click)="auth.logout()">
+              <app-icon name="logout" /> Terminar sessão
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <router-outlet />
+  </main>
+</div>

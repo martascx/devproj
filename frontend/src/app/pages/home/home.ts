@@ -1,42 +1,44 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth.service';
+import { CountersService } from '../../core/counters.service';
 import { AdminMetrics, LicenseStock, MyLicense, RequestItem, roleLabels } from '../../core/models';
-import { StatusBadge } from '../../shared/badges';
+import { StatusBadge, statusLabels } from '../../shared/badges';
 import { Skeleton } from '../../shared/table';
+import { NewSoftwareDialog } from '../stock/new-software';
 
 const api = environment.apiUrl;
 const DAY = 24 * 60 * 60 * 1000;
 
+// Cor de cada estado no gráfico
+const statusColors: Record<string, string> = {
+  Pending: 'var(--warning)',
+  'Approved - Awaiting License': 'var(--primary)',
+  Completed: 'var(--success)',
+  Rejected: 'var(--danger)',
+};
+
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, RouterLink, Skeleton, StatusBadge],
+  imports: [DatePipe, DecimalPipe, NewSoftwareDialog, RouterLink, Skeleton, StatusBadge],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   protected readonly auth = inject(AuthService);
+  protected readonly counters = inject(CountersService);
   protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');
   protected readonly roleLabel = computed(() => roleLabels[this.auth.user()?.role ?? 'Employee']);
+  protected readonly addingSoftware = signal(false);
 
   // Dados pessoais (todos os papéis)
   protected readonly myRequests = httpResource<RequestItem[]>(() => `${api}/requests/my`, { defaultValue: [] });
   protected readonly myLicenses = httpResource<MyLicense[]>(() => `${api}/licenses/my`, { defaultValue: [] });
 
-  // Administrador: pedidos por decidir
-  private readonly pending = httpResource<RequestItem[]>(
-    () => (this.auth.isAdministrator() ? `${api}/requests?status=Pending` : undefined),
-    { defaultValue: [] },
-  );
-  private readonly awaiting = httpResource<RequestItem[]>(
-    () => (this.auth.isAdministrator() ? `${api}/requests?status=${encodeURIComponent('Approved - Awaiting License')}` : undefined),
-    { defaultValue: [] },
-  );
-
-  // Administrador e chefe: stock; chefe: métricas
+  // Administrador e chefe: stock; chefe: indicadores
   private readonly lots = httpResource<LicenseStock[]>(() => (this.auth.isAdmin() ? `${api}/licenses` : undefined), {
     defaultValue: [],
   });
@@ -45,7 +47,6 @@ export class Home {
   protected readonly openRequests = computed(
     () => this.myRequests.value().filter((r) => r.status === 'Pending' || r.status === 'Approved - Awaiting License').length,
   );
-  protected readonly activeLicenses = computed(() => this.myLicenses.value().length);
   protected readonly expiringSoon = computed(
     () =>
       this.myLicenses
@@ -55,12 +56,7 @@ export class Home {
   protected readonly recent = computed(() =>
     [...this.myRequests.value()].sort((a, b) => b.creationDateTime.localeCompare(a.creationDateTime)).slice(0, 5),
   );
-
-  protected readonly toDecide = computed(() => {
-    const me = this.auth.employeeId();
-    return [...this.pending.value(), ...this.awaiting.value()].filter((r) => r.employeeId !== me);
-  });
-  protected readonly urgent = computed(() => this.toDecide().filter((r) => r.urgency === 'High').length);
+  protected readonly urgent = computed(() => this.counters.toDecide().filter((r) => r.urgency === 'High').length);
 
   // Software com 2 ou menos licenças livres (somando os lotes)
   protected readonly lowStock = computed(() => {
@@ -71,4 +67,43 @@ export class Home {
       .map(([name, stock]) => ({ name, stock }))
       .sort((a, b) => a.stock - b.stock);
   });
+
+  // Gráfico circular dos pedidos por estado
+  protected readonly statusChart = computed(() => {
+    const list = this.metrics.value()?.requestsByStatus ?? [];
+    const total = list.reduce((sum, s) => sum + s.count, 0) || 1;
+    let start = 0;
+    const slices = list.map((s) => {
+      const percent = (s.count / total) * 100;
+      const slice = {
+        ...s,
+        label: statusLabels[s.status] ?? s.status,
+        color: statusColors[s.status] ?? 'var(--muted)',
+        percent,
+        from: start,
+      };
+      start += percent;
+      return slice;
+    });
+    return {
+      slices,
+      gradient: `conic-gradient(${slices.map((s) => `${s.color} ${s.from}% ${s.from + s.percent}%`).join(', ')})`,
+    };
+  });
+
+  // Ocupação do stock por software, mais ocupado primeiro
+  protected readonly stockChart = computed(() =>
+    (this.metrics.value()?.stockBySoftware ?? [])
+      .map((s) => ({
+        ...s,
+        used: s.totalQuantity - s.availableStock,
+        percent: s.totalQuantity ? ((s.totalQuantity - s.availableStock) / s.totalQuantity) * 100 : 0,
+      }))
+      .sort((a, b) => b.percent - a.percent),
+  );
+
+  softwareCreated() {
+    this.metrics.reload();
+    this.lots.reload();
+  }
 }

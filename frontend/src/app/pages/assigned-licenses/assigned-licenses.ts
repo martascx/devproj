@@ -6,13 +6,15 @@ import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AssignedLicense } from '../../core/models';
+import { exportCsv, ptDate } from '../../shared/csv';
+import { Icon } from '../../shared/icon';
 import { Modal } from '../../shared/modal';
 import { NotifyService } from '../../shared/notify';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 @Component({
   selector: 'app-assigned-licenses',
-  imports: [DatePipe, FormsModule, Modal, Pager, Search, Skeleton, SortHeader],
+  imports: [DatePipe, FormsModule, Icon, Modal, Pager, Search, Skeleton, SortHeader],
   templateUrl: './assigned-licenses.html',
 })
 export class AssignedLicenses {
@@ -35,6 +37,18 @@ export class AssignedLicenses {
 
   protected readonly revoking = signal<AssignedLicense | null>(null);
   protected readonly saving = signal(false);
+
+  export() {
+    exportCsv('licencas-atribuidas', this.table.all(), [
+      ['Colaborador', (l) => l.employeeName],
+      ['Software', (l) => l.softwareName],
+      ['Email', (l) => l.email],
+      ['Início', (l) => ptDate(l.startDate)],
+      ['Validade', (l) => ptDate(l.expirationDate)],
+      ['Estado', (l) => (l.isActive ? 'Ativa' : 'Revogada')],
+      ['Revogada em', (l) => ptDate(l.revokeDate)],
+    ]);
+  }
 
   revoke() {
     const license = this.revoking();

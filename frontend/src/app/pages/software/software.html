@@ -3,8 +3,10 @@
     <h1>Software disponível</h1>
     <p class="muted">Escolha o software de que precisa e peça uma licença. Um administrador analisa o pedido.</p>
   </div>
-  @if (auth.isAdmin()) {
+  @if (auth.isAdministrator()) {
     <button class="secondary" (click)="openAdd()">+ Adicionar software</button>
+  } @else if (auth.isChief()) {
+    <button class="secondary" (click)="addingForTeam.set(true)">+ Novo software para a equipa</button>
   }
 </header>
 
@@ -112,4 +114,8 @@
       </div>
     </form>
   </app-modal>
+}
+
+@if (addingForTeam()) {
+  <app-new-software (close)="addingForTeam.set(false)" (created)="software.reload()" />
 }

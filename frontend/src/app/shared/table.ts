@@ -25,6 +25,7 @@ export function tableState<T>(
 
   return {
     pageSize,
+    all: filtered,
     query: query.asReadonly(),
     page: current,
     pages,

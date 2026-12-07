@@ -30,3 +30,12 @@ export class UrgencyBadge {
   readonly urgency = input.required<string>();
   protected readonly info = computed(() => urgencies[this.urgency()] ?? [this.urgency(), 'info']);
 }
+
+// Nome em português de cada estado (para gráficos e listas)
+export const statusLabels: Record<string, string> = Object.fromEntries(
+  Object.entries(statuses).map(([status, [label]]) => [status, label]),
+);
+
+export const urgencyLabels: Record<string, string> = Object.fromEntries(
+  Object.entries(urgencies).map(([urgency, [label]]) => [urgency, label]),
+);

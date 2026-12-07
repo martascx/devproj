@@ -7,12 +7,13 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { NewSoftware, Software, Urgency } from '../../core/models';
 import { Modal } from '../../shared/modal';
+import { NewSoftwareDialog } from '../stock/new-software';
 import { NotifyService } from '../../shared/notify';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 @Component({
   selector: 'app-software',
-  imports: [FormsModule, Modal, Pager, Search, Skeleton, SortHeader],
+  imports: [FormsModule, Modal, NewSoftwareDialog, Pager, Search, Skeleton, SortHeader],
   templateUrl: './software.html',
 })
 export class SoftwarePage {
@@ -37,6 +38,7 @@ export class SoftwarePage {
 
   // Novo software (administradores e chefe de equipa)
   protected readonly adding = signal(false);
+  protected readonly addingForTeam = signal(false);
   protected newSoftware: NewSoftware = this.emptySoftware();
 
   open(software: Software) {

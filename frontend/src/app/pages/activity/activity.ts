@@ -4,6 +4,8 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { Activity, roleLabels } from '../../core/models';
+import { exportCsv } from '../../shared/csv';
+import { Icon } from '../../shared/icon';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 export const actionLabels: Record<string, string> = {
@@ -25,7 +27,7 @@ export const entityLabels: Record<string, string> = {
 
 @Component({
   selector: 'app-activity',
-  imports: [DatePipe, FormsModule, Pager, Search, Skeleton, SortHeader],
+  imports: [DatePipe, FormsModule, Icon, Pager, Search, Skeleton, SortHeader],
   templateUrl: './activity.html',
 })
 export class ActivityPage {
@@ -44,4 +46,15 @@ export class ActivityPage {
     (a) => `${a.employeeName} ${a.details}`,
     { sort: 'registryDate', desc: true, pageSize: 15 },
   );
+
+  export() {
+    exportCsv('atividade', this.table.all(), [
+      ['Data', (a) => new Date(a.registryDate).toLocaleString('pt-PT')],
+      ['Utilizador', (a) => a.employeeName],
+      ['Papel', (a) => roleLabels[a.employeeRole] ?? a.employeeRole],
+      ['Ação', (a) => actionLabels[a.action] ?? a.action],
+      ['Sobre', (a) => entityLabels[a.entity] ?? a.entity],
+      ['Detalhes', (a) => a.details],
+    ]);
+  }
 }

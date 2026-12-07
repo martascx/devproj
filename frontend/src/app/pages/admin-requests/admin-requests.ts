@@ -7,7 +7,10 @@ import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { RequestItem } from '../../core/models';
-import { StatusBadge, UrgencyBadge } from '../../shared/badges';
+import { StatusBadge, UrgencyBadge, statusLabels, urgencyLabels } from '../../shared/badges';
+import { CountersService } from '../../core/counters.service';
+import { exportCsv, ptDate } from '../../shared/csv';
+import { Icon } from '../../shared/icon';
 import { Modal } from '../../shared/modal';
 import { NotifyService } from '../../shared/notify';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
@@ -16,12 +19,13 @@ type Decision = 'approve' | 'reject';
 
 @Component({
   selector: 'app-admin-requests',
-  imports: [DatePipe, FormsModule, Modal, Pager, Search, Skeleton, SortHeader, StatusBadge, UrgencyBadge],
+  imports: [DatePipe, FormsModule, Icon, Modal, Pager, Search, Skeleton, SortHeader, StatusBadge, UrgencyBadge],
   templateUrl: './admin-requests.html',
 })
 export class AdminRequests {
   private readonly api = inject(ApiService);
   private readonly notify = inject(NotifyService);
+  private readonly counters = inject(CountersService);
   protected readonly auth = inject(AuthService);
 
   protected readonly status = signal('Pending');
@@ -45,6 +49,20 @@ export class AdminRequests {
       (request.status === 'Pending' || request.status === 'Approved - Awaiting License') &&
       request.employeeId !== this.auth.employeeId()
     );
+  }
+
+  export() {
+    exportCsv('pedidos', this.table.all(), [
+      ['N.º', (r) => r.requestId],
+      ['Colaborador', (r) => r.employeeName],
+      ['Software', (r) => r.softwareName],
+      ['Urgência', (r) => urgencyLabels[r.urgency] ?? r.urgency],
+      ['Estado', (r) => statusLabels[r.status] ?? r.status],
+      ['Criado', (r) => ptDate(r.creationDateTime)],
+      ['Concluído', (r) => ptDate(r.conclusionDate)],
+      ['Justificação', (r) => r.userJustification],
+      ['Resposta', (r) => r.adminJustification],
+    ]);
   }
 
   open(request: RequestItem, decision: Decision) {
@@ -74,6 +92,7 @@ export class AdminRequests {
         this.selected.set(null);
         this.saving.set(false);
         this.requests.reload();
+        this.counters.reload();
       },
       error: (error: HttpErrorResponse) => {
         this.notify.error(apiError(error));

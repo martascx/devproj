@@ -3,13 +3,12 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Activity, AdminMetrics } from '../../core/models';
-import { StatusBadge } from '../../shared/badges';
 import { Skeleton } from '../../shared/table';
 import { actionLabels, entityLabels } from '../activity/activity';
 
 @Component({
   selector: 'app-supervision',
-  imports: [DatePipe, DecimalPipe, Skeleton, StatusBadge],
+  imports: [DatePipe, DecimalPipe, Skeleton],
   templateUrl: './supervision.html',
   styleUrl: './supervision.css',
 })
@@ -24,9 +23,6 @@ export class Supervision {
 
   protected readonly loading = computed(() => this.metrics.isLoading() || this.activity.isLoading());
   protected readonly failed = computed(() => !!(this.metrics.error() || this.activity.error()));
-
-  // Tempo médio em dias (a API devolve horas)
-  protected readonly averageDays = computed(() => (this.metrics.value()?.averageResolutionHours ?? 0) / 24);
 
   // Decisões de cada administrador, contadas a partir do registo de atividade
   protected readonly performance = computed(() => {
