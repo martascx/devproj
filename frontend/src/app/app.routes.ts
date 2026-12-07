@@ -45,6 +45,11 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'chief/supervision',
+        canActivate: [roleGuard('Superadministrator')],
+        loadComponent: () => import('./pages/supervision/supervision').then((m) => m.Supervision),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

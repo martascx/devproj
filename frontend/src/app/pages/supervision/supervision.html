@@ -1,0 +1,88 @@
+<h1>Supervisão da equipa</h1>
+
+@if (failed()) {
+  <div class="message error">Não foi possível carregar os dados.</div>
+} @else if (loading()) {
+  <p class="muted">A carregar...</p>
+} @else {
+  <section class="stats">
+    <div class="card stat"><span>Pendentes</span><strong class="warning">{{ summary().pending }}</strong></div>
+    <div class="card stat"><span>À espera de licença</span><strong class="info">{{ summary().awaiting }}</strong></div>
+    <div class="card stat"><span>Concluídos</span><strong class="success">{{ summary().completed }}</strong></div>
+    <div class="card stat"><span>Rejeitados</span><strong class="danger">{{ summary().rejected }}</strong></div>
+    <div class="card stat">
+      <span>Tempo médio de resposta</span>
+      <strong>{{ summary().averageDays === null ? '—' : (summary().averageDays | number: '1.0-1') + ' dias' }}</strong>
+    </div>
+  </section>
+
+  <h2>Desempenho por administrador</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Administrador</th><th>Papel</th><th>Decisões</th><th>Aprovados</th>
+        <th>Rejeitados</th><th>Taxa de aprovação</th><th>Tempo médio</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of performance(); track p.admin.employeeId) {
+        <tr>
+          <td>{{ p.admin.name }}</td>
+          <td>{{ roleLabels[p.admin.role] }}</td>
+          <td>{{ p.decided }}</td>
+          <td>{{ p.approved }}</td>
+          <td>{{ p.rejected }}</td>
+          <td>{{ p.approvalRate === null ? '—' : (p.approvalRate | number: '1.0-0') + '%' }}</td>
+          <td>{{ p.averageDays === null ? '—' : (p.averageDays | number: '1.0-1') + ' dias' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="heading">
+    <h2>Pedidos parados</h2>
+    <label for="days">Em aberto há pelo menos</label>
+    <input id="days" type="number" min="0" [ngModel]="staleDays()" (ngModelChange)="staleDays.set(+$event || 0)" />
+    <span>dias</span>
+  </div>
+  <table>
+    <thead>
+      <tr><th>N.º</th><th>Colaborador</th><th>Software</th><th>Urgência</th><th>Estado</th><th>Criado</th><th>Dias</th></tr>
+    </thead>
+    <tbody>
+      @for (r of stale(); track r.requestId) {
+        <tr>
+          <td>{{ r.requestId }}</td>
+          <td>{{ r.employeeName }}</td>
+          <td>{{ r.softwareName }}</td>
+          <td><app-urgency [urgency]="r.urgency" /></td>
+          <td><app-status [status]="r.status" /></td>
+          <td>{{ r.creationDateTime | date: 'dd/MM/yyyy' }}</td>
+          <td><strong>{{ r.days }}</strong></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="muted">Não há pedidos parados.</td></tr>
+      }
+    </tbody>
+  </table>
+
+  <h2>Atividade dos administradores</h2>
+  <table>
+    <thead>
+      <tr><th>Data</th><th>Administrador</th><th>Ação</th><th>Sobre</th><th>Detalhes</th></tr>
+    </thead>
+    <tbody>
+      @for (a of adminActivity(); track a.registryId) {
+        <tr>
+          <td>{{ a.registryDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ a.employeeName }}</td>
+          <td>{{ actionLabels[a.action] ?? a.action }}</td>
+          <td>{{ entityLabels[a.entity] ?? a.entity }}</td>
+          <td>{{ a.details }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">Sem registos.</td></tr>
+      }
+    </tbody>
+  </table>
+}

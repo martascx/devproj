@@ -19,6 +19,7 @@ const menu: MenuItem[] = [
   { path: '/admin/licenses', label: 'Licenças atribuídas', access: 'admin' },
   { path: '/admin/employees', label: 'Utilizadores', access: 'admin' },
   { path: '/admin/activity', label: 'Atividade', access: 'admin' },
+  { path: '/chief/supervision', label: 'Supervisão da equipa', access: 'chief' },
 ];
 
 @Component({
