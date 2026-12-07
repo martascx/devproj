@@ -1,0 +1,66 @@
+<header class="page-header">
+  <div>
+    <h1>Os meus pedidos</h1>
+    <p class="muted">Acompanhe o estado dos seus pedidos de licença.</p>
+  </div>
+  <a class="button" routerLink="/software">+ Novo pedido</a>
+</header>
+
+<div class="toolbar">
+  <app-search [table]="table" placeholder="Pesquisar por software ou justificação" />
+  <select aria-label="Estado" [ngModel]="status()" (ngModelChange)="status.set($event)">
+    <option value="">Todos os estados</option>
+    <option value="Pending">Pendentes</option>
+    <option value="Approved - Awaiting License">À espera de licença</option>
+    <option value="Completed">Concluídos</option>
+    <option value="Rejected">Rejeitados</option>
+  </select>
+</div>
+
+@if (requests.error()) {
+  <div class="message error">Não foi possível carregar os pedidos.</div>
+} @else if (requests.isLoading()) {
+  <app-skeleton />
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th sort="requestId" [table]="table">N.º</th>
+          <th sort="softwareName" [table]="table">Software</th>
+          <th sort="urgency" [table]="table">Urgência</th>
+          <th sort="status" [table]="table">Estado</th>
+          <th sort="creationDateTime" [table]="table">Criado</th>
+          <th sort="conclusionDate" [table]="table">Concluído</th>
+          <th>Justificação</th>
+          <th>Resposta</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of table.visible(); track r.requestId) {
+          <tr>
+            <td>{{ r.requestId }}</td>
+            <td><strong>{{ r.softwareName }}</strong></td>
+            <td><app-urgency [urgency]="r.urgency" /></td>
+            <td><app-status [status]="r.status" /></td>
+            <td class="nowrap">{{ r.creationDateTime | date: 'dd/MM/yyyy' }}</td>
+            <td class="nowrap">{{ (r.conclusionDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
+            <td>{{ r.userJustification }}</td>
+            <td>{{ r.adminJustification ?? '—' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty">
+              @if (table.query() || status()) {
+                Nenhum pedido corresponde aos filtros.
+              } @else {
+                Ainda não fez pedidos. <a routerLink="/software">Pedir uma licença</a>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager [table]="table" />
+}

@@ -1,0 +1,12 @@
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.license { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; }
+.license header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.license h2 { margin: 0; }
+.license p { margin: 0; }
+.key { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; border-radius: 6px; background: var(--surface-alt); }
+.key .mono { flex: 1; }
+dl { display: flex; gap: 2rem; margin: 0; }
+dt { font-size: 0.8rem; color: var(--muted); }
+dd { margin: 0; }
+.empty-card { grid-column: 1 / -1; text-align: center; padding: 2rem; }
+.email { color: var(--text); }

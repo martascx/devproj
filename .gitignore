@@ -20,3 +20,10 @@ appsettings.Local.json
 .DS_Store
 Thumbs.db
 *.log
+
+.vscode/
+
+*.local
+
+target/
+build/

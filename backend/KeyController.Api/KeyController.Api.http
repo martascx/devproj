@@ -1,21 +1,162 @@
-@KeyController.Api_HostAddress = http://localhost:5073
+# dotnet run: 5073 · Docker: 5000
+@baseUrl = http://localhost:5073
+@password = Teste-131678!
 
-GET {{KeyController.Api_HostAddress}}/openapi/v1.json
-Accept: application/json
+### 1. AUTENTICAÇÃO DOS 3 PERFIS
 
-###
-
-POST {{KeyController.Api_HostAddress}}/api/auth/login
+# @name loginEmployee
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
-{ "email": "ana.ferreira@empresa.pt", "password": "Teste-131678!" }
+{
+  "email": "ana.ferreira@empresa.pt",
+  "password": "{{password}}"
+}
 
 ###
 
-@token = colar_aqui_o_token
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
 
-GET {{KeyController.Api_HostAddress}}/api/software
-Accept: application/json
-Authorization: Bearer {{token}}
+{
+  "email": "joao.silva@empresa.pt",
+  "password": "{{password}}"
+}
 
 ###
+
+# @name loginSuperAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria.santos@empresa.pt",
+  "password": "{{password}}"
+}
+
+### Conta inativa (IsActive = 0) -> deve devolver 401 Unauthorized
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rui.almeida@empresa.pt",
+  "password": "{{password}}"
+}
+
+### 2. ÁREA DO COLABORADOR (Ana Ferreira)
+
+### Ver catálogo de software
+GET {{baseUrl}}/api/software
+Authorization: Bearer {{loginEmployee.response.body.token}}
+
+### Criar pedido de licença (IntelliJ -> SoftwareId = 3)
+# @name createRequest
+POST {{baseUrl}}/api/requests
+Authorization: Bearer {{loginEmployee.response.body.token}}
+Content-Type: application/json
+
+{
+  "softwareId": 3,
+  "urgency": "High",
+  "justification": "Necessito do IntelliJ IDEA para o desenvolvimento da API."
+}
+
+### Ver os meus pedidos
+GET {{baseUrl}}/api/requests/my
+Authorization: Bearer {{loginEmployee.response.body.token}}
+
+### 3. ÁREA DO SUPERADMINISTRADOR (Maria Santos)
+###    Stock, Catálogo, Métricas e Auditoria
+
+### Consultar dashboard de métricas exclusivas
+GET {{baseUrl}}/api/admin/metrics
+Authorization: Bearer {{loginSuperAdmin.response.body.token}}
+
+### Adicionar novo software ao catálogo
+# @name newSoftware
+POST {{baseUrl}}/api/software
+Authorization: Bearer {{loginSuperAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Docker Desktop",
+  "version": "4.36",
+  "category": "Development",
+  "company": "Docker Inc."
+}
+
+### Disponibilizar novo lote de licenças (ex: 5 licenças para IntelliJ, SoftwareId = 3)
+POST {{baseUrl}}/api/licenses
+Authorization: Bearer {{loginSuperAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "softwareId": 3,
+  "quantity": 5,
+  "startDate": "2026-12-07",
+  "expirationDate": "2027-12-31"
+}
+
+### Teste de segregação: Superadmin tenta aprovar pedido -> deve devolver 403 Forbidden
+PUT {{baseUrl}}/api/requests/{{createRequest.response.body.id}}/approve
+Authorization: Bearer {{loginSuperAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "justification": "Tentativa não autorizada."
+}
+
+### 4. ÁREA DO ADMINISTRADOR
+###    Triagem de Pedidos e Revogação
+
+### Listar pedidos pendentes
+GET {{baseUrl}}/api/requests?status=Pending
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Aprovar o pedido da Ana (atribui chave e decrementa stock)
+PUT {{baseUrl}}/api/requests/{{createRequest.response.body.id}}/approve
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "justification": "Pedido aprovado e licença atribuída."
+}
+
+### Confirmar que a Ana já vê a nova chave ativa
+GET {{baseUrl}}/api/licenses/my
+Authorization: Bearer {{loginEmployee.response.body.token}}
+
+### Teste de segregação: Admin tenta criar lote de licenças -> deve devolver 403 Forbidden
+POST {{baseUrl}}/api/licenses
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "softwareId": 3,
+  "quantity": 10,
+  "startDate": "2026-12-07",
+  "expirationDate": "2027-12-31"
+}
+
+### Teste de segregação: Admin tenta aceder às métricas -> deve devolver 403 Forbidden
+GET {{baseUrl}}/api/admin/metrics
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Consultar todas as licenças atribuídas
+GET {{baseUrl}}/api/licenses/assigned
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Revogar a licença atribuída à Ana (ID 13 na primeira execução limpa)
+PUT {{baseUrl}}/api/licenses/assigned/13/revoke
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 5. AUDITORIA FINAL
+
+### Consultar colaboradores
+GET {{baseUrl}}/api/admin/employees
+Authorization: Bearer {{loginSuperAdmin.response.body.token}}
+
+### Consultar registo completo de atividade (deve mostrar criação, lote, aprovação e revogação)
+GET {{baseUrl}}/api/admin/activity
+Authorization: Bearer {{loginSuperAdmin.response.body.token}}

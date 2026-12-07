@@ -1,0 +1,48 @@
+<header class="page-header">
+  <div>
+    <h1>As minhas licenças</h1>
+    <p class="muted">Licenças ativas associadas ao seu email da empresa.</p>
+  </div>
+</header>
+
+@if (licenses.error()) {
+  <div class="message error">Não foi possível carregar as licenças.</div>
+} @else if (licenses.isLoading()) {
+  <app-skeleton [rows]="3" />
+} @else {
+  <div class="cards">
+    @for (l of licenses.value(); track l.employeeLicenseId) {
+      <article class="card license">
+        <header>
+          <h2>{{ l.softwareName }}</h2>
+          @let days = daysLeft(l);
+          @if (days !== null && days <= 30) {
+            <span class="badge" [class.warning]="days > 0" [class.danger]="days <= 0">
+              {{ days > 0 ? 'Expira em ' + days + (days === 1 ? ' dia' : ' dias') : 'Expirada' }}
+            </span>
+          }
+        </header>
+
+        @if (l.productKey) {
+          <div class="key">
+            <span class="mono">{{ l.productKey }}</span>
+            <button class="secondary small" (click)="copy(l)">Copiar</button>
+          </div>
+        }
+        @if (l.email) {
+          <p class="muted">Associada a <strong class="email">{{ l.email }}</strong></p>
+        }
+
+        <dl>
+          <div><dt>Início</dt><dd>{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</dd></div>
+          <div><dt>Validade</dt><dd>{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</dd></div>
+        </dl>
+      </article>
+    } @empty {
+      <div class="card empty-card">
+        <p>Não tem licenças ativas.</p>
+        <a class="button" routerLink="/software">Pedir uma licença</a>
+      </div>
+    }
+  </div>
+}

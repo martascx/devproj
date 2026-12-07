@@ -1,0 +1,52 @@
+<app-modal title="Novo software para a equipa" (close)="close.emit()">
+  <form (ngSubmit)="submit()">
+    <p class="muted intro">
+      O software entra no catálogo e as licenças ficam disponíveis para os administradores atribuírem aos colaboradores.
+    </p>
+
+    <fieldset>
+      <legend>Software</legend>
+      <div class="grid">
+        <div>
+          <label for="ns-name">Nome</label>
+          <input id="ns-name" name="name" [(ngModel)]="name" maxlength="50" required />
+        </div>
+        <div>
+          <label for="ns-version">Versão <span class="muted">(opcional)</span></label>
+          <input id="ns-version" name="version" [(ngModel)]="version" maxlength="10" />
+        </div>
+        <div>
+          <label for="ns-category">Categoria</label>
+          <input id="ns-category" name="category" [(ngModel)]="category" maxlength="20" placeholder="ex.: Design" required />
+        </div>
+        <div>
+          <label for="ns-company">Empresa</label>
+          <input id="ns-company" name="company" [(ngModel)]="company" maxlength="20" required />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Licenças</legend>
+      <div class="grid">
+        <div>
+          <label for="ns-quantity">Quantidade</label>
+          <input id="ns-quantity" name="quantity" type="number" min="1" max="10000" [(ngModel)]="quantity" required />
+        </div>
+        <div>
+          <label for="ns-start">Início</label>
+          <input id="ns-start" name="start" type="date" [(ngModel)]="startDate" required />
+        </div>
+        <div>
+          <label for="ns-expiration">Validade <span class="muted">(vazio = sem validade)</span></label>
+          <input id="ns-expiration" name="expiration" type="date" [(ngModel)]="expirationDate" />
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="actions end">
+      <button type="button" class="secondary" (click)="close.emit()">Cancelar</button>
+      <button type="submit" [disabled]="saving() || !valid()">{{ saving() ? 'A criar...' : 'Disponibilizar' }}</button>
+    </div>
+  </form>
+</app-modal>

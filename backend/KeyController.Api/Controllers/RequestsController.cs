@@ -5,28 +5,53 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KeyController.Api.Controllers;
 
-public class RequestsController(RequestService requests) : ApiControllerBase
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class RequestsController(RequestService requestService) : ControllerBase
 {
-    [HttpPost]
-    public async Task<IActionResult> Create(CreateRequestDto dto) =>
-        FromResult(await requests.CreateAsync(CurrentEmployeeId, dto));
+    private int CurrentUserId => int.Parse(User.FindFirst("sub")!.Value);
 
-    [HttpGet("mine")]
-    public async Task<List<RequestDto>> GetMine() =>
-        await requests.GetAsync(employeeId: CurrentEmployeeId);
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateRequestDto dto)
+    {
+        var result = await requestService.CreateAsync(CurrentUserId, dto);
+        return ToActionResult(result);
+    }
+
+    [HttpGet("my")]
+    public async Task<IActionResult> GetMyRequests([FromQuery] string? status = null)
+    {
+        var requests = await requestService.GetAsync(employeeId: CurrentUserId, status: status);
+        return Ok(requests);
+    }
 
     [HttpGet]
-    [Authorize(Roles = Admins)]
-    public async Task<List<RequestDto>> GetAll([FromQuery] string? status) =>
-        await requests.GetAsync(status: status);
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> GetAll([FromQuery] string? status = null)
+    {
+        var requests = await requestService.GetAsync(status: status);
+        return Ok(requests);
+    }
 
-    [HttpPost("{id:int}/approve")]
-    [Authorize(Roles = Admins)]
-    public async Task<IActionResult> Approve(int id, ApproveRequestDto dto) =>
-        FromResult(await requests.ApproveAsync(id, CurrentEmployeeId, dto.Justification));
+    [HttpPut("{id:int}/approve")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Approve(int id, [FromBody] ApproveRequestDto? dto)
+    {
+        var result = await requestService.ApproveAsync(id, CurrentUserId, dto?.Justification);
+        return ToActionResult(result);
+    }
 
-    [HttpPost("{id:int}/reject")]
-    [Authorize(Roles = Admins)]
-    public async Task<IActionResult> Reject(int id, RejectRequestDto dto) =>
-        FromResult(await requests.RejectAsync(id, CurrentEmployeeId, dto.Justification));
+    [HttpPut("{id:int}/reject")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Reject(int id, [FromBody] RejectRequestDto dto)
+    {
+        var result = await requestService.RejectAsync(id, CurrentUserId, dto.Justification);
+        return ToActionResult(result);
+    }
+
+    private IActionResult ToActionResult(ServiceResult result) =>
+        result.Error is null
+            ? StatusCode(result.StatusCode, new { id = result.Id })
+            : StatusCode(result.StatusCode, new { message = result.Error });
 }

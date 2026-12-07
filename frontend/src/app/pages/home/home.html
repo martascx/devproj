@@ -1,0 +1,155 @@
+<header class="page-header">
+  <div>
+    <h1>Olá, {{ firstName() }}</h1>
+    <p class="muted">{{ roleLabel() }} · Nactive</p>
+  </div>
+  <div class="actions">
+    @if (auth.isChief()) {
+      <a class="button secondary-link" routerLink="/software">Pedir licença</a>
+      <button (click)="addingSoftware.set(true)">+ Novo software para a equipa</button>
+    } @else {
+      <a class="button" routerLink="/software">+ Pedir licença</a>
+    }
+  </div>
+</header>
+
+<!-- Chefe de equipa: indicadores da equipa -->
+@if (auth.isChief()) {
+  @if (metrics.isLoading()) {
+    <app-skeleton [rows]="4" />
+  } @else if (metrics.value(); as m) {
+    <section class="stats">
+      <a class="card stat" routerLink="/chief/supervision">
+        <span>Total de pedidos</span>
+        <strong>{{ m.totalRequests }}</strong>
+      </a>
+      <a class="card stat" routerLink="/chief/supervision">
+        <span>Pendentes</span>
+        <strong class="text-warning">{{ m.pendingRequests }}</strong>
+      </a>
+      <a class="card stat" routerLink="/chief/supervision">
+        <span>À espera de licença</span>
+        <strong class="text-info">{{ m.awaitingLicenseRequests }}</strong>
+        <small>Sem stock para atribuir</small>
+      </a>
+      <a class="card stat" routerLink="/stock">
+        <span>Licenças ativas</span>
+        <strong class="text-success">{{ m.totalActiveLicenses }}</strong>
+      </a>
+      <a class="card stat" routerLink="/chief/supervision">
+        <span>Tempo médio de resposta</span>
+        <strong>{{ m.averageResolutionHours / 24 | number: '1.0-1' }} <small>dias</small></strong>
+      </a>
+    </section>
+
+    <div class="charts">
+      <section class="card">
+        <h2>Pedidos por estado</h2>
+        <div class="donut-row">
+          <div class="donut" [style.background]="statusChart().gradient" role="img" aria-label="Gráfico dos pedidos por estado">
+            <div class="donut-hole"><strong>{{ m.totalRequests }}</strong><span>pedidos</span></div>
+          </div>
+          <ul class="legend">
+            @for (s of statusChart().slices; track s.status) {
+              <li>
+                <span class="dot" [style.background]="s.color"></span>
+                <span class="legend-label">{{ s.label }}</span>
+                <strong>{{ s.count }}</strong>
+                <span class="muted">{{ s.percent | number: '1.0-0' }}%</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>Ocupação do stock</h2>
+          <a routerLink="/stock">Gerir stock</a>
+        </div>
+        @for (s of stockChart(); track s.softwareName) {
+          <div class="bar-row">
+            <span class="bar-label">{{ s.softwareName }}</span>
+            <div class="bar" [attr.aria-label]="s.used + ' de ' + s.totalQuantity + ' em uso'">
+              <div [style.width.%]="s.percent" [class.full]="s.availableStock === 0"></div>
+            </div>
+            <span class="bar-value">{{ s.used }}/{{ s.totalQuantity }}</span>
+          </div>
+        } @empty {
+          <p class="muted">Ainda não há licenças em stock.</p>
+        }
+      </section>
+    </div>
+  }
+}
+
+<!-- Administrador: o que há para tratar -->
+@if (auth.isAdministrator()) {
+  <h2>Para tratar</h2>
+  <section class="stats">
+    <a class="card stat" routerLink="/admin/requests">
+      <span>Pedidos por decidir</span>
+      <strong class="text-warning">{{ counters.toDecide().length }}</strong>
+      <small>{{ urgent() ? urgent() + ' com urgência alta' : 'Nenhum urgente' }}</small>
+    </a>
+    <a class="card stat" routerLink="/stock">
+      <span>Software com pouco stock</span>
+      <strong [class.text-danger]="lowStock().length">{{ lowStock().length }}</strong>
+      <small>2 ou menos licenças livres</small>
+    </a>
+  </section>
+}
+
+@if (auth.isAdmin() && lowStock().length) {
+  <div class="card alert">
+    <strong>Stock baixo:</strong>
+    @for (s of lowStock(); track s.name) {
+      <span class="badge" [class.danger]="s.stock === 0" [class.warning]="s.stock > 0">
+        {{ s.name }} · {{ s.stock === 0 ? 'esgotado' : s.stock + ' livres' }}
+      </span>
+    }
+  </div>
+}
+
+<!-- Todos: os próprios pedidos e licenças -->
+<h2>As minhas licenças e pedidos</h2>
+@if (myRequests.isLoading() || myLicenses.isLoading()) {
+  <app-skeleton [rows]="3" />
+} @else {
+  <section class="stats">
+    <a class="card stat" routerLink="/my-requests">
+      <span>Pedidos em curso</span>
+      <strong class="text-warning">{{ openRequests() }}</strong>
+    </a>
+    <a class="card stat" routerLink="/my-licenses">
+      <span>Licenças ativas</span>
+      <strong class="text-success">{{ myLicenses.value().length }}</strong>
+    </a>
+    <a class="card stat" routerLink="/my-licenses">
+      <span>A expirar em 30 dias</span>
+      <strong [class.text-danger]="expiringSoon()">{{ expiringSoon() }}</strong>
+    </a>
+  </section>
+
+  <div class="card recent">
+    <div class="card-title">
+      <h2>Últimos pedidos</h2>
+      <a routerLink="/my-requests">Ver todos</a>
+    </div>
+    @for (r of recent(); track r.requestId) {
+      <div class="row">
+        <div>
+          <strong>{{ r.softwareName }}</strong>
+          <span class="muted"> · {{ r.creationDateTime | date: 'dd/MM/yyyy' }}</span>
+        </div>
+        <app-status [status]="r.status" />
+      </div>
+    } @empty {
+      <p class="muted">Ainda não fez pedidos. <a routerLink="/software">Peça a primeira licença.</a></p>
+    }
+  </div>
+}
+
+@if (addingSoftware()) {
+  <app-new-software (close)="addingSoftware.set(false)" (created)="softwareCreated()" />
+}

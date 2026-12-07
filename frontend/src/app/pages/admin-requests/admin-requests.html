@@ -1,0 +1,110 @@
+<header class="page-header">
+  <div>
+    <h1>Pedidos</h1>
+    <p class="muted">Aprove ou rejeite os pedidos de licença da equipa. Não pode decidir os seus próprios pedidos.</p>
+  </div>
+    <button type="button" class="secondary with-icon" (click)="export()"><app-icon name="download" /> Exportar CSV</button>
+</header>
+
+<div class="toolbar">
+  <app-search [table]="table" placeholder="Pesquisar por n.º, colaborador ou software" />
+  <select aria-label="Estado" [ngModel]="status()" (ngModelChange)="status.set($event)">
+    <option value="Pending">Pendentes</option>
+    <option value="Approved - Awaiting License">À espera de licença</option>
+    <option value="Completed">Concluídos</option>
+    <option value="Rejected">Rejeitados</option>
+    <option value="">Todos os estados</option>
+  </select>
+</div>
+
+@if (requests.error()) {
+  <div class="message error">Não foi possível carregar os pedidos.</div>
+} @else if (requests.isLoading()) {
+  <app-skeleton />
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th sort="requestId" [table]="table">N.º</th>
+          <th sort="employeeName" [table]="table">Colaborador</th>
+          <th sort="softwareName" [table]="table">Software</th>
+          <th sort="urgency" [table]="table">Urgência</th>
+          <th sort="status" [table]="table">Estado</th>
+          <th sort="creationDateTime" [table]="table">Criado</th>
+          <th>Justificação</th>
+          <th><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of table.visible(); track r.requestId) {
+          <tr>
+            <td>{{ r.requestId }}</td>
+            <td>{{ r.employeeName }}</td>
+            <td>{{ r.softwareName }}</td>
+            <td><app-urgency [urgency]="r.urgency" /></td>
+            <td><app-status [status]="r.status" /></td>
+            <td class="nowrap">
+              {{ r.creationDateTime | date: 'dd/MM/yyyy' }}
+              @let days = waitingDays(r);
+              @if (days !== null) {
+                <small class="waiting" [class.late]="days > 7">
+                  {{ days === 0 ? 'hoje' : 'há ' + days + (days === 1 ? ' dia' : ' dias') }}
+                </small>
+              }
+            </td>
+            <td>{{ r.userJustification }}</td>
+            <td>
+              @if (canDecide(r)) {
+                <div class="actions nowrap">
+                  <button class="small" (click)="open(r, 'approve')">Aprovar</button>
+                  <button class="small secondary" (click)="open(r, 'reject')">Rejeitar</button>
+                </div>
+              } @else if (r.employeeId === auth.employeeId()) {
+                <span class="muted nowrap">Pedido próprio</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty">
+              {{ table.query() ? 'Nenhum pedido corresponde à pesquisa.' : 'Não há pedidos neste estado.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager [table]="table" />
+}
+
+@if (selected(); as s) {
+  <app-modal
+    [title]="(s.decision === 'approve' ? 'Aprovar' : 'Rejeitar') + ' o pedido n.º ' + s.request.requestId"
+    (close)="selected.set(null)"
+  >
+    <form (ngSubmit)="confirm()">
+      <p>
+        <strong>{{ s.request.employeeName }}</strong> pediu <strong>{{ s.request.softwareName }}</strong>
+        (<app-urgency [urgency]="s.request.urgency" />).
+      </p>
+      <p class="muted">“{{ s.request.userJustification }}”</p>
+
+      <label for="justification">
+        Resposta ao colaborador {{ s.decision === 'approve' ? '(opcional)' : '(obrigatória)' }}
+      </label>
+      <textarea id="justification" name="justification" [(ngModel)]="justification" maxlength="255"></textarea>
+
+      <div class="actions end">
+        <button type="button" class="secondary" (click)="selected.set(null)">Cancelar</button>
+        <button
+          type="submit"
+          [class.danger]="s.decision === 'reject'"
+          [disabled]="saving() || (s.decision === 'reject' && !justification.trim())"
+        >
+          {{ s.decision === 'approve' ? 'Aprovar pedido' : 'Rejeitar pedido' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

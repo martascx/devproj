@@ -28,7 +28,7 @@ public partial class AppDbContext : DbContext
     {
         modelBuilder.Entity<ActivityRegistry>(entity =>
         {
-            entity.HasKey(e => e.RegistryId).HasName("PK__Activity__006876925C29AA58");
+            entity.HasKey(e => e.RegistryId).HasName("PK__Activity__006876920E985B9F");
 
             entity.ToTable("ActivityRegistry");
 
@@ -42,14 +42,16 @@ public partial class AppDbContext : DbContext
             entity.HasOne(d => d.Employee).WithMany(p => p.ActivityRegistries)
                 .HasForeignKey(d => d.EmployeeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__ActivityR__Emplo__619B8048");
+                .HasConstraintName("FK__ActivityR__Emplo__6383C8BA");
         });
 
         modelBuilder.Entity<Employee>(entity =>
         {
-            entity.HasKey(e => e.EmployeeId).HasName("PK__Employee__7AD04FF190DDF21B");
+            entity.HasKey(e => e.EmployeeId).HasName("PK__Employee__7AD04FF1AB42551F");
 
             entity.ToTable("Employee");
+
+            entity.HasIndex(e => e.Email, "UQ__Employee__A9D10534D2669E21").IsUnique();
 
             entity.Property(e => e.EmployeeId).HasColumnName("EmployeeID");
             entity.Property(e => e.Department)
@@ -68,7 +70,7 @@ public partial class AppDbContext : DbContext
 
         modelBuilder.Entity<EmployeeLicense>(entity =>
         {
-            entity.HasKey(e => e.EmployeeLicenseId).HasName("PK__Employee__968482E5133813B3");
+            entity.HasKey(e => e.EmployeeLicenseId).HasName("PK__Employee__968482E58997EC94");
 
             entity.ToTable("EmployeeLicense");
 
@@ -86,22 +88,22 @@ public partial class AppDbContext : DbContext
             entity.HasOne(d => d.Employee).WithMany(p => p.EmployeeLicenses)
                 .HasForeignKey(d => d.EmployeeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__EmployeeL__Emplo__5CD6CB2B");
+                .HasConstraintName("FK__EmployeeL__Emplo__5EBF139D");
 
             entity.HasOne(d => d.License).WithMany(p => p.EmployeeLicenses)
                 .HasForeignKey(d => d.LicenseId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__EmployeeL__Licen__5DCAEF64");
+                .HasConstraintName("FK__EmployeeL__Licen__5FB337D6");
 
             entity.HasOne(d => d.Request).WithMany(p => p.EmployeeLicenses)
                 .HasForeignKey(d => d.RequestId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__EmployeeL__Reque__5EBF139D");
+                .HasConstraintName("FK__EmployeeL__Reque__60A75C0F");
         });
 
         modelBuilder.Entity<License>(entity =>
         {
-            entity.HasKey(e => e.LicenseId).HasName("PK__License__72D600A2E6C3658D");
+            entity.HasKey(e => e.LicenseId).HasName("PK__License__72D600A21D8D020C");
 
             entity.ToTable("License");
 
@@ -111,12 +113,12 @@ public partial class AppDbContext : DbContext
             entity.HasOne(d => d.Software).WithMany(p => p.Licenses)
                 .HasForeignKey(d => d.SoftwareId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__License__Softwar__571DF1D5");
+                .HasConstraintName("FK__License__Softwar__59063A47");
         });
 
         modelBuilder.Entity<Request>(entity =>
         {
-            entity.HasKey(e => e.RequestId).HasName("PK__Request__33A8519AB705D42C");
+            entity.HasKey(e => e.RequestId).HasName("PK__Request__33A8519AD2155B65");
 
             entity.ToTable("Request");
 
@@ -133,20 +135,24 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Urgency).HasMaxLength(10);
             entity.Property(e => e.UserJustification).HasMaxLength(255);
 
-            entity.HasOne(d => d.Employee).WithMany(p => p.Requests)
+            entity.HasOne(d => d.Admin).WithMany(p => p.RequestAdmins)
+                .HasForeignKey(d => d.AdminId)
+                .HasConstraintName("FK__Request__AdminID__5441852A");
+
+            entity.HasOne(d => d.Employee).WithMany(p => p.RequestEmployees)
                 .HasForeignKey(d => d.EmployeeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Request__Employe__5165187F");
+                .HasConstraintName("FK__Request__Employe__52593CB8");
 
             entity.HasOne(d => d.Software).WithMany(p => p.Requests)
                 .HasForeignKey(d => d.SoftwareId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Request__Softwar__52593CB8");
+                .HasConstraintName("FK__Request__Softwar__534D60F1");
         });
 
         modelBuilder.Entity<Software>(entity =>
         {
-            entity.HasKey(e => e.SoftwareId).HasName("PK__Software__25EDB8DC75947439");
+            entity.HasKey(e => e.SoftwareId).HasName("PK__Software__25EDB8DC1052C958");
 
             entity.ToTable("Software");
 

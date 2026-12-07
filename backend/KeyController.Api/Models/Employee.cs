@@ -23,5 +23,7 @@ public partial class Employee
 
     public virtual ICollection<EmployeeLicense> EmployeeLicenses { get; set; } = new List<EmployeeLicense>();
 
-    public virtual ICollection<Request> Requests { get; set; } = new List<Request>();
+    public virtual ICollection<Request> RequestAdmins { get; set; } = new List<Request>();
+
+    public virtual ICollection<Request> RequestEmployees { get; set; } = new List<Request>();
 }
