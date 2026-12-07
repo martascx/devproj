@@ -44,7 +44,15 @@
             <td>{{ r.softwareName }}</td>
             <td><app-urgency [urgency]="r.urgency" /></td>
             <td><app-status [status]="r.status" /></td>
-            <td class="nowrap">{{ r.creationDateTime | date: 'dd/MM/yyyy' }}</td>
+            <td class="nowrap">
+              {{ r.creationDateTime | date: 'dd/MM/yyyy' }}
+              @let days = waitingDays(r);
+              @if (days !== null) {
+                <small class="waiting" [class.late]="days > 7">
+                  {{ days === 0 ? 'hoje' : 'há ' + days + (days === 1 ? ' dia' : ' dias') }}
+                </small>
+              }
+            </td>
             <td>{{ r.userJustification }}</td>
             <td>
               @if (canDecide(r)) {

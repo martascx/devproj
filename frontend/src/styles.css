@@ -173,6 +173,8 @@ a.stat:hover { border-color: var(--primary); transform: translateY(-2px); }
 .text-info { color: var(--info); }
 .text-success { color: var(--success); }
 .text-danger { color: var(--danger); }
+small.waiting { display: block; color: var(--muted); }
+small.waiting.late { color: var(--warning); font-weight: 600; }
 
 /* Acessibilidade */
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

@@ -43,6 +43,12 @@ export class AdminRequests {
   protected readonly saving = signal(false);
   protected justification = '';
 
+  // Dias que um pedido em aberto está à espera de decisão (null se já foi decidido)
+  waitingDays(request: RequestItem) {
+    if (request.status !== 'Pending' && request.status !== 'Approved - Awaiting License') return null;
+    return Math.floor((Date.now() - new Date(request.creationDateTime).getTime()) / (24 * 60 * 60 * 1000));
+  }
+
   // Só pedidos em aberto e que não são do próprio administrador
   canDecide(request: RequestItem) {
     return (

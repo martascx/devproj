@@ -96,40 +96,52 @@ CREATE TABLE ActivityRegistry(
 );
 
 --População das tabelas
+-- Todos os utilizadores de teste têm a password indicada no README
 INSERT INTO Employee
 (Name, Email, Role, Department, PasswordHash, IsActive)
 VALUES
--- Colaboradores
 ('Ana Ferreira', 'ana.ferreira@empresa.pt', 'Employee',
  'Marketing', '$2a$11$IxV.7IFoR6MJLY4kXtV/4.xEolUhJXer0WwuT30gU72elGif2l8v2', 1),
-
 ('Bruno Martins', 'bruno.martins@empresa.pt', 'Employee',
  'Finance', '$2a$11$U1CRN9NGkOms2dumohDjBO87Fn8cxF3s3G2tHHnvEgppFF7w1UGj.', 1),
-
 ('Carla Oliveira', 'carla.oliveira@empresa.pt', 'Employee',
  'Human Resources', '$2a$11$16KE00iL2wNvCOtbQ47GP.I6KhINA9vsblyTc5UDf.ELiySCAu/me', 1),
-
 ('Diogo Pereira', 'diogo.pereira@empresa.pt', 'Employee',
  'Engineering', '$2a$11$Bdfh.1dyUX.bi04eZGcns.dQcDJOkfKei5BgODcKEwNJmQLsBYz/W', 1),
-
 ('Eva Rodrigues', 'eva.rodrigues@empresa.pt', 'Employee',
  'Sales', '$2a$11$I5UDQE.Zbu17wQinishEW.tBKiUjQBqzAyb0i3r.FSq0PdIt2iG8m', 1),
-
 ('Rui Almeida', 'rui.almeida@empresa.pt', 'Employee',
  'Marketing', '$2a$11$7N4eTqRplav1RXa8M2mmfuNR5vKlvjOi8cgfOlsxI4iYvS0K5Dnwy', 0),
-
--- Administradores
 ('Joao Silva', 'joao.silva@empresa.pt', 'Administrator',
  'Management', '$2a$11$2mtPqotOjjSkOkuRyPukVuYFHJDijaolcqVy10QrD.tR9yDJ6/1wa', 1),
-
 ('Pedro Costa', 'pedro.costa@empresa.pt', 'Administrator',
  'Management', '$2a$11$CO23sS1UqSVC74QE2nk/C.U98N7rP1d43GIptSxC33G6rhCcbnSAS', 1),
-
--- Superadministrador
 ('Maria Santos', 'maria.santos@empresa.pt', 'Superadministrator',
- 'Management', '$2a$11$oxZscE3fE8ZvKqQRdOAJw.442h/KGFaArthKdBz0fJ4Gr0pKbJtAO', 1);
+ 'Management', '$2a$11$oxZscE3fE8ZvKqQRdOAJw.442h/KGFaArthKdBz0fJ4Gr0pKbJtAO', 1),
+('Ines Carvalho', 'ines.carvalho@empresa.pt', 'Employee',
+ 'Engineering', '$2a$11$IxV.7IFoR6MJLY4kXtV/4.xEolUhJXer0WwuT30gU72elGif2l8v2', 1),
+('Tiago Sousa', 'tiago.sousa@empresa.pt', 'Employee',
+ 'Engineering', '$2a$11$U1CRN9NGkOms2dumohDjBO87Fn8cxF3s3G2tHHnvEgppFF7w1UGj.', 1),
+('Sofia Gomes', 'sofia.gomes@empresa.pt', 'Employee',
+ 'Design', '$2a$11$16KE00iL2wNvCOtbQ47GP.I6KhINA9vsblyTc5UDf.ELiySCAu/me', 1),
+('Miguel Lopes', 'miguel.lopes@empresa.pt', 'Employee',
+ 'Sales', '$2a$11$Bdfh.1dyUX.bi04eZGcns.dQcDJOkfKei5BgODcKEwNJmQLsBYz/W', 1),
+('Beatriz Marques', 'beatriz.marques@empresa.pt', 'Employee',
+ 'Finance', '$2a$11$I5UDQE.Zbu17wQinishEW.tBKiUjQBqzAyb0i3r.FSq0PdIt2iG8m', 1),
+('Ricardo Fernandes', 'ricardo.fernandes@empresa.pt', 'Employee',
+ 'Engineering', '$2a$11$7N4eTqRplav1RXa8M2mmfuNR5vKlvjOi8cgfOlsxI4iYvS0K5Dnwy', 1),
+('Catarina Ribeiro', 'catarina.ribeiro@empresa.pt', 'Employee',
+ 'Marketing', '$2a$11$2mtPqotOjjSkOkuRyPukVuYFHJDijaolcqVy10QrD.tR9yDJ6/1wa', 1),
+('Nuno Pinto', 'nuno.pinto@empresa.pt', 'Employee',
+ 'Human Resources', '$2a$11$CO23sS1UqSVC74QE2nk/C.U98N7rP1d43GIptSxC33G6rhCcbnSAS', 1),
+('Helena Duarte', 'helena.duarte@empresa.pt', 'Employee',
+ 'Design', '$2a$11$oxZscE3fE8ZvKqQRdOAJw.442h/KGFaArthKdBz0fJ4Gr0pKbJtAO', 1),
+('Francisco Teixeira', 'francisco.teixeira@empresa.pt', 'Employee',
+ 'Sales', '$2a$11$IxV.7IFoR6MJLY4kXtV/4.xEolUhJXer0WwuT30gU72elGif2l8v2', 0),
+('Rita Moreira', 'rita.moreira@empresa.pt', 'Administrator',
+ 'Management', '$2a$11$U1CRN9NGkOms2dumohDjBO87Fn8cxF3s3G2tHHnvEgppFF7w1UGj.', 1);
 
- INSERT INTO Software
+INSERT INTO Software
 (Name, Version, Category, Company)
 VALUES
 ('Microsoft 365', '2025', 'Productivity', 'Microsoft'),
@@ -137,270 +149,721 @@ VALUES
 ('JetBrains IntelliJ', '2025', 'Development', 'JetBrains'),
 ('AutoCAD', '2025', 'Engineering', 'Autodesk'),
 ('Slack', '4.0', 'Communication', 'Salesforce'),
-('Visual Studio', '2022', 'Development', 'Microsoft');
+('Visual Studio', '2022', 'Development', 'Microsoft'),
+('Figma', '2025', 'Design', 'Figma'),
+('Zoom', '6.0', 'Communication', 'Zoom'),
+('Power BI', '2025', 'Analytics', 'Microsoft'),
+('Postman', '11', 'Development', 'Postman'),
+('SAP Business One', '10.0', 'ERP', 'SAP');
 
+-- Stock = Quantity menos as licenças ativas atribuídas de cada lote
 INSERT INTO License
 (SoftwareID, Quantity, Stock, StartDate, ExpirationDate)
 VALUES
-(1, 10, 8, '2025-12-01', '2027-12-31'),
-(2, 10, 8, '2026-01-01', '2027-12-31'),
-(3, 10, 8, '2026-01-01', '2027-06-30'),
-(4, 10, 8, '2025-12-01', '2026-10-31'),
-(5, 10, 8, '2026-01-01', NULL),
-(6, 10, 8, '2026-01-01', '2027-12-31');
+(1, 6, 2, '2025-12-01', '2027-12-31'), -- Lote 1: Microsoft 365
+(2, 6, 2, '2026-01-01', '2027-12-31'), -- Lote 2: Adobe Creative Cloud
+(3, 8, 4, '2026-01-01', '2027-06-30'), -- Lote 3: JetBrains IntelliJ
+(4, 4, 3, '2025-12-01', '2026-12-31'), -- Lote 4: AutoCAD
+(5, 20, 16, '2026-01-01', NULL), -- Lote 5: Slack
+(6, 4, 0, '2026-01-01', '2027-12-31'), -- Lote 6: Visual Studio
+(7, 4, 1, '2026-02-01', '2026-12-31'), -- Lote 7: Figma
+(8, 10, 10, '2026-03-01', NULL), -- Lote 8: Zoom
+(9, 6, 4, '2026-05-01', '2027-04-30'), -- Lote 9: Power BI
+(10, 5, 2, '2026-06-01', NULL), -- Lote 10: Postman
+(11, 3, 1, '2026-09-01', '2027-08-31'), -- Lote 11: SAP Business One
+(1, 10, 9, '2026-09-01', '2028-08-31'); -- Lote 12: Microsoft 365
 
 INSERT INTO Request
 (EmployeeID, SoftwareID, AdminID, CreationDateTime,
  Urgency, Status, ConclusionDate,
  UserJustification, AdminJustification)
 VALUES
-
--- DEZEMBRO 2025
+-- 1
 (1, 1, 7, '2025-12-03 09:00:00', 'High',
  'Completed', '2025-12-04 11:00:00',
  'Necessito de ferramentas de produtividade para as minhas tarefas.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 2
 (2, 4, 8, '2025-12-15 10:00:00', 'Low',
  'Rejected', '2025-12-18 15:00:00',
  'Necessito de software para um projeto.',
  'Pedido rejeitado por falta de justificação.'),
-
--- JANEIRO 2026
+-- 3
 (3, 2, 7, '2026-01-05 11:00:00', 'Medium',
  'Completed', '2026-01-08 10:00:00',
  'Necessito de ferramentas de design.',
  'Pedido aprovado e licença atribuída.'),
-
-(4, 5, NULL, '2026-01-20 14:00:00', 'High',
- 'Pending', NULL,
+-- 4
+(4, 5, 8, '2026-01-20 14:00:00', 'High',
+ 'Rejected', '2026-01-22 09:30:00',
  'Necessito de ferramentas de comunicação.',
- NULL),
-
--- FEVEREIRO 2026
+ 'Pedido rejeitado: a comunicação interna é feita no Teams.'),
+-- 5
 (5, 3, 8, '2026-02-02 09:30:00', 'High',
  'Completed', '2026-02-03 12:00:00',
  'Necessito de software de desenvolvimento.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 6
 (1, 4, 7, '2026-02-19 15:00:00', 'Medium',
  'Rejected', '2026-02-23 11:00:00',
  'Necessito de software para engenharia.',
  'Pedido rejeitado por falta de necessidade comprovada.'),
-
--- MARÇO 2026
+-- 7
 (2, 1, 7, '2026-03-04 10:00:00', 'Low',
  'Completed', '2026-03-10 09:00:00',
  'Necessito de ferramentas de produtividade.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 8
 (3, 6, 8, '2026-03-21 11:00:00', 'Medium',
- 'Approved - Awaiting License', NULL,
+ 'Completed', '2026-03-23 10:00:00',
  'Necessito de ferramentas de desenvolvimento.',
- 'Pedido aprovado. Aguarda atribuição de licença.'),
-
--- ABRIL 2026
+ 'Pedido aprovado e licença atribuída.'),
+-- 9
 (4, 2, 8, '2026-04-06 09:00:00', 'High',
  'Completed', '2026-04-07 14:00:00',
  'Necessito de software para edição gráfica.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 10
 (5, 5, 7, '2026-04-17 16:00:00', 'Low',
  'Rejected', '2026-04-20 10:00:00',
  'Necessito de uma ferramenta de comunicação.',
  'Pedido rejeitado por já existir uma alternativa disponível.'),
-
--- MAIO 2026
+-- 11
 (1, 3, 7, '2026-05-04 08:30:00', 'Medium',
  'Completed', '2026-05-09 16:00:00',
  'Necessito de software de programação.',
  'Pedido aprovado e licença atribuída.'),
-
-(2, 4, NULL, '2026-05-22 12:00:00', 'High',
+-- 12
+(2, 9, NULL, '2026-05-22 12:00:00', 'High',
  'Pending', NULL,
- 'Necessito de software de desenho técnico.',
+ 'Necessito do Power BI para os relatórios financeiros mensais.',
  NULL),
-
--- JUNHO 2026
+-- 13
 (2, 4, 8, '2026-06-02 09:00:00', 'High',
  'Completed', '2026-06-02 15:00:00',
- 'Necessito de ferramentas de produtividade.',
+ 'Necessito de software de desenho técnico para um projeto de obra.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 14
 (4, 5, 7, '2026-06-18 10:30:00', 'Medium',
- 'Rejected', '2026-06-25 12:00:00',
- 'Necessito de ferramentas de comunicação.',
- 'Pedido rejeitado por ausência de justificação suficiente.'),
-
--- JULHO 2026
+ 'Completed', '2026-06-19 12:00:00',
+ 'Necessito do Slack para comunicar com a equipa de produto.',
+ 'Pedido aprovado: a equipa de produto passou a usar o Slack.'),
+-- 15
 (5, 5, 7, '2026-07-06 11:00:00', 'Low',
  'Completed', '2026-07-15 09:00:00',
- 'Necessito de software de design.',
+ 'Necessito do Slack para comunicar com os clientes.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 16
 (1, 6, 8, '2026-07-23 14:00:00', 'High',
- 'Approved - Awaiting License', NULL,
+ 'Completed', '2026-07-24 09:00:00',
  'Necessito de ferramentas de desenvolvimento.',
- 'Pedido aprovado. Aguarda disponibilidade de licença.'),
-
--- AGOSTO 2026
+ 'Pedido aprovado e licença atribuída.'),
+-- 17
 (2, 6, 8, '2026-08-03 09:00:00', 'Medium',
  'Completed', '2026-08-05 13:00:00',
- 'Necessito de software de programação.',
+ 'Necessito do Visual Studio para automatizar relatórios financeiros.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 18
 (3, 4, 7, '2026-08-19 15:00:00', 'Low',
  'Rejected', '2026-08-22 11:00:00',
  'Necessito de software de engenharia.',
  'Pedido rejeitado por falta de disponibilidade orçamental.'),
-
--- SETEMBRO 2026
+-- 19
 (5, 4, 7, '2026-09-01 10:00:00', 'High',
  'Completed', '2026-09-04 14:00:00',
- 'Necessito de ferramentas de produtividade.',
+ 'Necessito de software de desenho técnico para propostas a clientes.',
  'Pedido aprovado e licença atribuída.'),
-
-(5, 5, NULL, '2026-09-16 11:30:00', 'Medium',
+-- 20
+(5, 8, NULL, '2026-09-16 11:30:00', 'Medium',
  'Pending', NULL,
- 'Necessito de ferramentas de comunicação.',
+ 'Necessito do Zoom para reuniões com clientes externos.',
  NULL),
-
--- OUTUBRO 2026
+-- 21
 (2, 5, 8, '2026-10-05 09:00:00', 'High',
  'Completed', '2026-10-06 16:00:00',
- 'Necessito de ferramentas de design.',
+ 'Necessito do Slack para comunicar com a equipa.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 22
 (2, 4, 7, '2026-10-20 14:30:00', 'Low',
  'Rejected', '2026-10-24 10:00:00',
  'Necessito de software de engenharia.',
  'Pedido rejeitado por falta de justificação.'),
-
--- NOVEMBRO 2026
-(3, 6, 7, '2026-11-02 08:45:00', 'Medium',
+-- 23
+(11, 6, 7, '2026-11-02 08:45:00', 'Medium',
  'Completed', '2026-11-04 12:00:00',
  'Necessito de software de desenvolvimento.',
  'Pedido aprovado e licença atribuída.'),
-
+-- 24
 (4, 6, 8, '2026-11-18 16:00:00', 'High',
  'Approved - Awaiting License', NULL,
  'Necessito de ferramentas de desenvolvimento.',
- 'Pedido aprovado. Aguarda atribuição de licença.');
+ 'Pedido aprovado. Aguarda disponibilidade de licença.'),
+-- 25
+(10, 3, 7, '2026-02-10 09:00:00', 'Medium',
+ 'Completed', '2026-02-11 10:00:00',
+ 'Necessito do IntelliJ para o desenvolvimento do portal interno.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 26
+(12, 7, 8, '2026-02-12 14:00:00', 'High',
+ 'Completed', '2026-02-13 09:30:00',
+ 'Necessito do Figma para os protótipos da nova campanha.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 27
+(13, 1, 7, '2026-02-25 10:00:00', 'Low',
+ 'Completed', '2026-02-26 11:00:00',
+ 'Necessito do Microsoft 365 para preparar propostas comerciais.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 28
+(14, 9, 8, '2026-05-05 09:15:00', 'Medium',
+ 'Completed', '2026-05-06 10:00:00',
+ 'Necessito do Power BI para os relatórios de tesouraria.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 29
+(15, 10, 20, '2026-06-08 11:00:00', 'Medium',
+ 'Completed', '2026-06-09 09:00:00',
+ 'Necessito do Postman para testar as APIs dos fornecedores.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 30
+(16, 2, 7, '2026-06-15 15:00:00', 'High',
+ 'Completed', '2026-06-16 10:00:00',
+ 'Necessito do Adobe para os materiais da campanha de verão.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 31
+(17, 1, 20, '2026-07-01 09:00:00', 'Low',
+ 'Completed', '2026-07-02 09:30:00',
+ 'Necessito do Microsoft 365 para gerir os processos de recrutamento.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 32
+(7, 9, 8, '2026-07-08 10:00:00', 'Medium',
+ 'Completed', '2026-07-09 15:00:00',
+ 'Necessito do Power BI para acompanhar os indicadores de licenças.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 33
+(18, 7, 20, '2026-07-20 11:00:00', 'High',
+ 'Completed', '2026-07-21 10:00:00',
+ 'Necessito do Figma para o redesenho da intranet.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 34
+(19, 8, 7, '2026-08-10 10:00:00', 'Low',
+ 'Completed', '2026-08-11 12:00:00',
+ 'Necessito do Zoom para reuniões com parceiros.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 35
+(16, 8, 8, '2026-08-25 16:00:00', 'Low',
+ 'Rejected', '2026-08-27 10:00:00',
+ 'Gostava de ter o Zoom para webinars.',
+ 'Pedido rejeitado: os webinars usam a conta partilhada do Marketing.'),
+-- 36
+(8, 10, 20, '2026-09-03 09:30:00', 'Medium',
+ 'Completed', '2026-09-04 10:00:00',
+ 'Necessito do Postman para validar a integração com a API de licenças.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 37
+(9, 7, 7, '2026-09-10 14:00:00', 'Low',
+ 'Completed', '2026-09-11 09:00:00',
+ 'Necessito do Figma para rever os protótipos da equipa.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 38
+(14, 11, 20, '2026-09-14 10:00:00', 'High',
+ 'Completed', '2026-09-15 11:00:00',
+ 'Necessito do SAP Business One para a contabilidade.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 39
+(10, 10, 8, '2026-09-22 15:00:00', 'Medium',
+ 'Completed', '2026-09-23 09:00:00',
+ 'Necessito do Postman para testar os serviços do portal.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 40
+(3, 11, 7, '2026-10-01 09:00:00', 'Medium',
+ 'Completed', '2026-10-02 14:00:00',
+ 'Necessito do SAP Business One para processar salários.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 41
+(11, 1, 8, '2026-10-12 11:00:00', 'Low',
+ 'Completed', '2026-10-13 09:00:00',
+ 'Necessito do Microsoft 365 para a documentação técnica.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 42
+(12, 2, 7, '2026-10-19 10:00:00', 'High',
+ 'Completed', '2026-10-20 10:00:00',
+ 'Necessito do Adobe para o novo manual de marca.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 43
+(13, 9, 20, '2026-10-27 14:00:00', 'Medium',
+ 'Rejected', '2026-10-29 10:00:00',
+ 'Gostava de usar o Power BI para análises de vendas.',
+ 'Pedido rejeitado: as análises de vendas já estão no CRM.'),
+-- 44
+(15, 3, 8, '2026-11-05 09:00:00', 'High',
+ 'Completed', '2026-11-06 10:00:00',
+ 'Necessito do IntelliJ para o projeto de integração.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 45
+(18, 2, 20, '2026-11-10 11:00:00', 'Medium',
+ 'Completed', '2026-11-11 09:30:00',
+ 'Necessito do Adobe para editar as imagens do site.',
+ 'Pedido aprovado e licença atribuída.'),
+-- 46
+(1, 8, 7, '2026-11-12 10:00:00', 'Low',
+ 'Rejected', '2026-11-13 11:00:00',
+ 'Gostava de ter o Zoom para reuniões.',
+ 'Pedido rejeitado: as reuniões internas são feitas no Teams.'),
+-- 47
+(17, 9, NULL, '2026-11-24 09:00:00', 'Medium',
+ 'Pending', NULL,
+ 'Necessito do Power BI para os indicadores de recursos humanos.',
+ NULL),
+-- 48
+(10, 6, 20, '2026-11-25 10:00:00', 'High',
+ 'Approved - Awaiting License', NULL,
+ 'Necessito do Visual Studio para o novo serviço de faturação.',
+ 'Pedido aprovado. Aguarda disponibilidade de licença.'),
+-- 49
+(20, 8, NULL, '2026-11-30 15:00:00', 'Low',
+ 'Pending', NULL,
+ 'Necessito do Zoom para dar formações às equipas.',
+ NULL),
+-- 50
+(16, 7, NULL, '2026-12-02 10:00:00', 'High',
+ 'Pending', NULL,
+ 'Necessito do Figma para a campanha de Natal.',
+ NULL),
+-- 51
+(15, 11, NULL, '2026-12-03 09:30:00', 'Medium',
+ 'Pending', NULL,
+ 'Necessito do SAP Business One para a faturação do projeto.',
+ NULL),
+-- 52
+(11, 10, NULL, '2026-12-04 14:00:00', 'Low',
+ 'Pending', NULL,
+ 'Necessito do Postman para testar a API interna.',
+ NULL),
+-- 53
+(13, 5, 8, '2026-12-04 16:00:00', 'Medium',
+ 'Completed', '2026-12-05 09:00:00',
+ 'Necessito do Slack para falar com a equipa de produto.',
+ 'Pedido aprovado e licença atribuída.');
 
- INSERT INTO EmployeeLicense
+-- A chave de ativação é um código de 64 caracteres; o email só fica associado enquanto a licença está ativa
+INSERT INTO EmployeeLicense
 (EmployeeID, LicenseID, RequestID, IsActive,
  ProductKey, Email, StartDate, ExpirationDate, RevokeDate)
 VALUES
-
--- Microsoft 365: LicenseID 1
-(1, 1, 1, 1, NULL, 'ana.ferreira@empresa.pt',
+(1, 1, 1, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-1'), 2), 'ana.ferreira@empresa.pt',
  '2025-12-04', '2027-12-31', NULL),
-
-(2, 1, 7, 1, NULL, 'bruno.martins@empresa.pt',
- '2026-03-10', '2027-12-31', NULL),
-
--- Adobe Creative Cloud: LicenseID 2
-(3, 2, 3, 1, NULL, 'carla.oliveira@empresa.pt',
+(3, 2, 3, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-3'), 2), 'carla.oliveira@empresa.pt',
  '2026-01-08', '2027-12-31', NULL),
-
-(4, 2, 9, 1, NULL, 'diogo.pereira@empresa.pt',
- '2026-04-07', '2027-12-31', NULL),
-
--- JetBrains IntelliJ: LicenseID 3
-(5, 3, 5, 1, REPLICATE('A', 64), NULL,
+(5, 3, 5, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-5'), 2), 'eva.rodrigues@empresa.pt',
  '2026-02-03', '2027-06-30', NULL),
-
-(1, 3, 11, 1, REPLICATE('B', 64), NULL,
+(2, 1, 7, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-7'), 2), 'bruno.martins@empresa.pt',
+ '2026-03-10', '2027-12-31', NULL),
+(3, 6, 8, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-8'), 2), 'carla.oliveira@empresa.pt',
+ '2026-03-23', '2027-12-31', NULL),
+(4, 2, 9, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-9'), 2), 'diogo.pereira@empresa.pt',
+ '2026-04-07', '2027-12-31', NULL),
+(1, 3, 11, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-11'), 2), 'ana.ferreira@empresa.pt',
  '2026-05-09', '2027-06-30', NULL),
-
--- AutoCAD: LicenseID 4
-(2, 4, 13, 1, REPLICATE('C', 64), NULL,
- '2026-06-02', '2026-10-31', NULL),
-
-(5, 4, 19, 1, REPLICATE('D', 64), NULL,
- '2026-09-04', '2026-10-31', NULL),
-
--- Slack: LicenseID 5
-(5, 5, 15, 1, NULL, 'eva.rodrigues@empresa.pt',
+(2, 4, 13, 0,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-13'), 2), NULL,
+ '2026-06-02', '2026-12-31', '2026-11-16'),
+(4, 5, 14, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-14'), 2), 'diogo.pereira@empresa.pt',
+ '2026-06-19', NULL, NULL),
+(5, 5, 15, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-15'), 2), 'eva.rodrigues@empresa.pt',
  '2026-07-15', NULL, NULL),
-
-(2, 5, 21, 1, NULL, 'bruno.martins@empresa.pt',
- '2026-10-06', NULL, NULL),
-
--- Visual Studio: LicenseID 6
-(2, 6, 17, 1, REPLICATE('E', 64), NULL,
+(1, 6, 16, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-16'), 2), 'ana.ferreira@empresa.pt',
+ '2026-07-24', '2027-12-31', NULL),
+(2, 6, 17, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-17'), 2), 'bruno.martins@empresa.pt',
  '2026-08-05', '2027-12-31', NULL),
+(5, 4, 19, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-19'), 2), 'eva.rodrigues@empresa.pt',
+ '2026-09-04', '2026-12-31', NULL),
+(2, 5, 21, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-21'), 2), 'bruno.martins@empresa.pt',
+ '2026-10-06', NULL, NULL),
+(11, 6, 23, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-23'), 2), 'tiago.sousa@empresa.pt',
+ '2026-11-04', '2027-12-31', NULL),
+(10, 3, 25, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-25'), 2), 'ines.carvalho@empresa.pt',
+ '2026-02-11', '2027-06-30', NULL),
+(12, 7, 26, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-26'), 2), 'sofia.gomes@empresa.pt',
+ '2026-02-13', '2026-12-31', NULL),
+(13, 1, 27, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-27'), 2), 'miguel.lopes@empresa.pt',
+ '2026-02-26', '2027-12-31', NULL),
+(14, 9, 28, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-28'), 2), 'beatriz.marques@empresa.pt',
+ '2026-05-06', '2027-04-30', NULL),
+(15, 10, 29, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-29'), 2), 'ricardo.fernandes@empresa.pt',
+ '2026-06-09', NULL, NULL),
+(16, 2, 30, 0,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-30'), 2), NULL,
+ '2026-06-16', '2027-12-31', '2026-10-01'),
+(17, 1, 31, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-31'), 2), 'nuno.pinto@empresa.pt',
+ '2026-07-02', '2027-12-31', NULL),
+(7, 9, 32, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-32'), 2), 'joao.silva@empresa.pt',
+ '2026-07-09', '2027-04-30', NULL),
+(18, 7, 33, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-33'), 2), 'helena.duarte@empresa.pt',
+ '2026-07-21', '2026-12-31', NULL),
+(19, 8, 34, 0,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-34'), 2), NULL,
+ '2026-08-11', NULL, '2026-10-31'),
+(8, 10, 36, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-36'), 2), 'pedro.costa@empresa.pt',
+ '2026-09-04', NULL, NULL),
+(9, 7, 37, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-37'), 2), 'maria.santos@empresa.pt',
+ '2026-09-11', '2026-12-31', NULL),
+(14, 11, 38, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-38'), 2), 'beatriz.marques@empresa.pt',
+ '2026-09-15', '2027-08-31', NULL),
+(10, 10, 39, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-39'), 2), 'ines.carvalho@empresa.pt',
+ '2026-09-23', NULL, NULL),
+(3, 11, 40, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-40'), 2), 'carla.oliveira@empresa.pt',
+ '2026-10-02', '2027-08-31', NULL),
+(11, 12, 41, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-41'), 2), 'tiago.sousa@empresa.pt',
+ '2026-10-13', '2028-08-31', NULL),
+(12, 2, 42, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-42'), 2), 'sofia.gomes@empresa.pt',
+ '2026-10-20', '2027-12-31', NULL),
+(15, 3, 44, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-44'), 2), 'ricardo.fernandes@empresa.pt',
+ '2026-11-06', '2027-06-30', NULL),
+(18, 2, 45, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-45'), 2), 'helena.duarte@empresa.pt',
+ '2026-11-11', '2027-12-31', NULL),
+(13, 5, 53, 1,
+ CONVERT(CHAR(64), HASHBYTES('SHA2_256', 'nactive-53'), 2), 'miguel.lopes@empresa.pt',
+ '2026-12-05', NULL, NULL);
 
-(3, 6, 23, 1, REPLICATE('F', 64), NULL,
- '2026-11-04', '2027-12-31', NULL);
-
-
- INSERT INTO ActivityRegistry
+INSERT INTO ActivityRegistry
 (EmployeeID, Action, Entity, RegistryDate, Details)
 VALUES
-
--- Atividades sobre pedidos
 (1, 'Create', 'Request', '2025-12-03 09:00:00',
- 'Criou um pedido de Microsoft 365.'),
-
+ 'Criou o pedido 1 de Microsoft 365.'),
 (7, 'Approve', 'Request', '2025-12-04 11:00:00',
  'Aprovou o pedido 1 de Microsoft 365.'),
-
+(7, 'Assign', 'EmployeeLicense', '2025-12-04 11:00:00',
+ 'Atribuiu uma licença de Microsoft 365 ao pedido 1.'),
+(2, 'Create', 'Request', '2025-12-15 10:00:00',
+ 'Criou o pedido 2 de AutoCAD.'),
 (8, 'Reject', 'Request', '2025-12-18 15:00:00',
- 'Rejeitou o pedido 2 por falta de justificação.'),
-
+ 'Rejeitou o pedido 2.'),
 (3, 'Create', 'Request', '2026-01-05 11:00:00',
- 'Criou um pedido de Adobe Creative Cloud.'),
-
+ 'Criou o pedido 3 de Adobe Creative Cloud.'),
 (7, 'Approve', 'Request', '2026-01-08 10:00:00',
- 'Aprovou o pedido 3.'),
-
+ 'Aprovou o pedido 3 de Adobe Creative Cloud.'),
+(7, 'Assign', 'EmployeeLicense', '2026-01-08 10:00:00',
+ 'Atribuiu uma licença de Adobe Creative Cloud ao pedido 3.'),
 (4, 'Create', 'Request', '2026-01-20 14:00:00',
- 'Criou um pedido de Slack.'),
-
-(7, 'Approve', 'Request', '2026-03-21 12:00:00',
- 'Aprovou o pedido 8. Aguarda licença.'),
-
+ 'Criou o pedido 4 de Slack.'),
+(8, 'Reject', 'Request', '2026-01-22 09:30:00',
+ 'Rejeitou o pedido 4.'),
+(9, 'Create', 'Software', '2026-02-01 08:30:00',
+ 'Adicionou o software Figma.'),
+(9, 'Create', 'License', '2026-02-01 09:00:00',
+ 'Disponibilizou 4 novas licenças de Figma (Lote #7).'),
+(5, 'Create', 'Request', '2026-02-02 09:30:00',
+ 'Criou o pedido 5 de JetBrains IntelliJ.'),
+(8, 'Approve', 'Request', '2026-02-03 12:00:00',
+ 'Aprovou o pedido 5 de JetBrains IntelliJ.'),
+(8, 'Assign', 'EmployeeLicense', '2026-02-03 12:00:00',
+ 'Atribuiu uma licença de JetBrains IntelliJ ao pedido 5.'),
+(10, 'Create', 'Request', '2026-02-10 09:00:00',
+ 'Criou o pedido 25 de JetBrains IntelliJ.'),
+(7, 'Approve', 'Request', '2026-02-11 10:00:00',
+ 'Aprovou o pedido 25 de JetBrains IntelliJ.'),
+(7, 'Assign', 'EmployeeLicense', '2026-02-11 10:00:00',
+ 'Atribuiu uma licença de JetBrains IntelliJ ao pedido 25.'),
+(12, 'Create', 'Request', '2026-02-12 14:00:00',
+ 'Criou o pedido 26 de Figma.'),
+(8, 'Approve', 'Request', '2026-02-13 09:30:00',
+ 'Aprovou o pedido 26 de Figma.'),
+(8, 'Assign', 'EmployeeLicense', '2026-02-13 09:30:00',
+ 'Atribuiu uma licença de Figma ao pedido 26.'),
+(1, 'Create', 'Request', '2026-02-19 15:00:00',
+ 'Criou o pedido 6 de AutoCAD.'),
+(7, 'Reject', 'Request', '2026-02-23 11:00:00',
+ 'Rejeitou o pedido 6.'),
+(13, 'Create', 'Request', '2026-02-25 10:00:00',
+ 'Criou o pedido 27 de Microsoft 365.'),
+(7, 'Approve', 'Request', '2026-02-26 11:00:00',
+ 'Aprovou o pedido 27 de Microsoft 365.'),
+(7, 'Assign', 'EmployeeLicense', '2026-02-26 11:00:00',
+ 'Atribuiu uma licença de Microsoft 365 ao pedido 27.'),
+(9, 'Create', 'Software', '2026-03-01 08:30:00',
+ 'Adicionou o software Zoom.'),
+(9, 'Create', 'License', '2026-03-01 09:00:00',
+ 'Disponibilizou 10 novas licenças de Zoom (Lote #8).'),
+(2, 'Create', 'Request', '2026-03-04 10:00:00',
+ 'Criou o pedido 7 de Microsoft 365.'),
+(7, 'Approve', 'Request', '2026-03-10 09:00:00',
+ 'Aprovou o pedido 7 de Microsoft 365.'),
+(7, 'Assign', 'EmployeeLicense', '2026-03-10 09:00:00',
+ 'Atribuiu uma licença de Microsoft 365 ao pedido 7.'),
+(3, 'Create', 'Request', '2026-03-21 11:00:00',
+ 'Criou o pedido 8 de Visual Studio.'),
+(8, 'Approve', 'Request', '2026-03-23 10:00:00',
+ 'Aprovou o pedido 8 de Visual Studio.'),
+(8, 'Assign', 'EmployeeLicense', '2026-03-23 10:00:00',
+ 'Atribuiu uma licença de Visual Studio ao pedido 8.'),
+(4, 'Create', 'Request', '2026-04-06 09:00:00',
+ 'Criou o pedido 9 de Adobe Creative Cloud.'),
+(8, 'Approve', 'Request', '2026-04-07 14:00:00',
+ 'Aprovou o pedido 9 de Adobe Creative Cloud.'),
+(8, 'Assign', 'EmployeeLicense', '2026-04-07 14:00:00',
+ 'Atribuiu uma licença de Adobe Creative Cloud ao pedido 9.'),
+(5, 'Create', 'Request', '2026-04-17 16:00:00',
+ 'Criou o pedido 10 de Slack.'),
 (7, 'Reject', 'Request', '2026-04-20 10:00:00',
  'Rejeitou o pedido 10.'),
-
-(8, 'Approve', 'Request', '2026-07-24 09:00:00',
- 'Aprovou o pedido 16. Aguarda licença.'),
-
-(7, 'Reject', 'Request', '2026-08-22 11:00:00',
- 'Rejeitou o pedido 18.'),
-
-(9, 'View', 'Request', '2026-09-17 10:00:00',
- 'Consultou os pedidos pendentes para supervisão.'),
-
-(8, 'Approve', 'Request', '2026-11-19 10:00:00',
- 'Aprovou o pedido 24. Aguarda atribuição.'),
-
--- Atividades sobre licenças
-(7, 'Assign', 'EmployeeLicense', '2025-12-04 11:15:00',
- 'Atribuiu uma licença Microsoft 365 ao colaborador 1.'),
-
-(7, 'Assign', 'EmployeeLicense', '2026-01-08 10:15:00',
- 'Atribuiu uma licença Adobe ao colaborador 3.'),
-
-(8, 'Assign', 'EmployeeLicense', '2026-02-03 12:15:00',
- 'Atribuiu uma licença IntelliJ ao colaborador 5.'),
-
+(9, 'Create', 'Software', '2026-05-01 08:30:00',
+ 'Adicionou o software Power BI.'),
+(9, 'Create', 'License', '2026-05-01 09:00:00',
+ 'Disponibilizou 6 novas licenças de Power BI (Lote #9).'),
+(1, 'Create', 'Request', '2026-05-04 08:30:00',
+ 'Criou o pedido 11 de JetBrains IntelliJ.'),
+(14, 'Create', 'Request', '2026-05-05 09:15:00',
+ 'Criou o pedido 28 de Power BI.'),
+(8, 'Approve', 'Request', '2026-05-06 10:00:00',
+ 'Aprovou o pedido 28 de Power BI.'),
+(8, 'Assign', 'EmployeeLicense', '2026-05-06 10:00:00',
+ 'Atribuiu uma licença de Power BI ao pedido 28.'),
+(7, 'Approve', 'Request', '2026-05-09 16:00:00',
+ 'Aprovou o pedido 11 de JetBrains IntelliJ.'),
+(7, 'Assign', 'EmployeeLicense', '2026-05-09 16:00:00',
+ 'Atribuiu uma licença de JetBrains IntelliJ ao pedido 11.'),
+(2, 'Create', 'Request', '2026-05-22 12:00:00',
+ 'Criou o pedido 12 de Power BI.'),
+(9, 'Create', 'Software', '2026-06-01 08:30:00',
+ 'Adicionou o software Postman.'),
+(9, 'Create', 'License', '2026-06-01 09:00:00',
+ 'Disponibilizou 5 novas licenças de Postman (Lote #10).'),
+(2, 'Create', 'Request', '2026-06-02 09:00:00',
+ 'Criou o pedido 13 de AutoCAD.'),
+(8, 'Approve', 'Request', '2026-06-02 15:00:00',
+ 'Aprovou o pedido 13 de AutoCAD.'),
+(8, 'Assign', 'EmployeeLicense', '2026-06-02 15:00:00',
+ 'Atribuiu uma licença de AutoCAD ao pedido 13.'),
+(15, 'Create', 'Request', '2026-06-08 11:00:00',
+ 'Criou o pedido 29 de Postman.'),
+(20, 'Approve', 'Request', '2026-06-09 09:00:00',
+ 'Aprovou o pedido 29 de Postman.'),
+(20, 'Assign', 'EmployeeLicense', '2026-06-09 09:00:00',
+ 'Atribuiu uma licença de Postman ao pedido 29.'),
 (7, 'View', 'License', '2026-06-10 14:00:00',
  'Consultou a disponibilidade de licenças.'),
-
+(16, 'Create', 'Request', '2026-06-15 15:00:00',
+ 'Criou o pedido 30 de Adobe Creative Cloud.'),
+(7, 'Approve', 'Request', '2026-06-16 10:00:00',
+ 'Aprovou o pedido 30 de Adobe Creative Cloud.'),
+(7, 'Assign', 'EmployeeLicense', '2026-06-16 10:00:00',
+ 'Atribuiu uma licença de Adobe Creative Cloud ao pedido 30.'),
+(4, 'Create', 'Request', '2026-06-18 10:30:00',
+ 'Criou o pedido 14 de Slack.'),
+(7, 'Approve', 'Request', '2026-06-19 12:00:00',
+ 'Aprovou o pedido 14 de Slack.'),
+(7, 'Assign', 'EmployeeLicense', '2026-06-19 12:00:00',
+ 'Atribuiu uma licença de Slack ao pedido 14.'),
+(17, 'Create', 'Request', '2026-07-01 09:00:00',
+ 'Criou o pedido 31 de Microsoft 365.'),
+(20, 'Approve', 'Request', '2026-07-02 09:30:00',
+ 'Aprovou o pedido 31 de Microsoft 365.'),
+(20, 'Assign', 'EmployeeLicense', '2026-07-02 09:30:00',
+ 'Atribuiu uma licença de Microsoft 365 ao pedido 31.'),
+(5, 'Create', 'Request', '2026-07-06 11:00:00',
+ 'Criou o pedido 15 de Slack.'),
+(7, 'Create', 'Request', '2026-07-08 10:00:00',
+ 'Criou o pedido 32 de Power BI.'),
+(8, 'Approve', 'Request', '2026-07-09 15:00:00',
+ 'Aprovou o pedido 32 de Power BI.'),
+(8, 'Assign', 'EmployeeLicense', '2026-07-09 15:00:00',
+ 'Atribuiu uma licença de Power BI ao pedido 32.'),
+(7, 'Approve', 'Request', '2026-07-15 09:00:00',
+ 'Aprovou o pedido 15 de Slack.'),
+(7, 'Assign', 'EmployeeLicense', '2026-07-15 09:00:00',
+ 'Atribuiu uma licença de Slack ao pedido 15.'),
+(18, 'Create', 'Request', '2026-07-20 11:00:00',
+ 'Criou o pedido 33 de Figma.'),
+(20, 'Approve', 'Request', '2026-07-21 10:00:00',
+ 'Aprovou o pedido 33 de Figma.'),
+(20, 'Assign', 'EmployeeLicense', '2026-07-21 10:00:00',
+ 'Atribuiu uma licença de Figma ao pedido 33.'),
+(1, 'Create', 'Request', '2026-07-23 14:00:00',
+ 'Criou o pedido 16 de Visual Studio.'),
+(8, 'Approve', 'Request', '2026-07-24 09:00:00',
+ 'Aprovou o pedido 16 de Visual Studio.'),
+(8, 'Assign', 'EmployeeLicense', '2026-07-24 09:00:00',
+ 'Atribuiu uma licença de Visual Studio ao pedido 16.'),
+(2, 'Create', 'Request', '2026-08-03 09:00:00',
+ 'Criou o pedido 17 de Visual Studio.'),
+(8, 'Approve', 'Request', '2026-08-05 13:00:00',
+ 'Aprovou o pedido 17 de Visual Studio.'),
+(8, 'Assign', 'EmployeeLicense', '2026-08-05 13:00:00',
+ 'Atribuiu uma licença de Visual Studio ao pedido 17.'),
+(19, 'Create', 'Request', '2026-08-10 10:00:00',
+ 'Criou o pedido 34 de Zoom.'),
+(7, 'Approve', 'Request', '2026-08-11 12:00:00',
+ 'Aprovou o pedido 34 de Zoom.'),
+(7, 'Assign', 'EmployeeLicense', '2026-08-11 12:00:00',
+ 'Atribuiu uma licença de Zoom ao pedido 34.'),
+(3, 'Create', 'Request', '2026-08-19 15:00:00',
+ 'Criou o pedido 18 de AutoCAD.'),
+(7, 'Reject', 'Request', '2026-08-22 11:00:00',
+ 'Rejeitou o pedido 18.'),
+(16, 'Create', 'Request', '2026-08-25 16:00:00',
+ 'Criou o pedido 35 de Zoom.'),
+(8, 'Reject', 'Request', '2026-08-27 10:00:00',
+ 'Rejeitou o pedido 35.'),
+(9, 'Create', 'Software', '2026-09-01 08:30:00',
+ 'Adicionou o software SAP Business One.'),
+(9, 'Create', 'License', '2026-09-01 09:00:00',
+ 'Disponibilizou 3 novas licenças de SAP Business One (Lote #11).'),
+(9, 'Create', 'License', '2026-09-01 09:00:00',
+ 'Disponibilizou 10 novas licenças de Microsoft 365 (Lote #12).'),
+(5, 'Create', 'Request', '2026-09-01 10:00:00',
+ 'Criou o pedido 19 de AutoCAD.'),
+(8, 'Create', 'Request', '2026-09-03 09:30:00',
+ 'Criou o pedido 36 de Postman.'),
+(20, 'Approve', 'Request', '2026-09-04 10:00:00',
+ 'Aprovou o pedido 36 de Postman.'),
+(20, 'Assign', 'EmployeeLicense', '2026-09-04 10:00:00',
+ 'Atribuiu uma licença de Postman ao pedido 36.'),
+(7, 'Approve', 'Request', '2026-09-04 14:00:00',
+ 'Aprovou o pedido 19 de AutoCAD.'),
+(7, 'Assign', 'EmployeeLicense', '2026-09-04 14:00:00',
+ 'Atribuiu uma licença de AutoCAD ao pedido 19.'),
+(9, 'Create', 'Request', '2026-09-10 14:00:00',
+ 'Criou o pedido 37 de Figma.'),
+(7, 'Approve', 'Request', '2026-09-11 09:00:00',
+ 'Aprovou o pedido 37 de Figma.'),
+(7, 'Assign', 'EmployeeLicense', '2026-09-11 09:00:00',
+ 'Atribuiu uma licença de Figma ao pedido 37.'),
+(14, 'Create', 'Request', '2026-09-14 10:00:00',
+ 'Criou o pedido 38 de SAP Business One.'),
+(20, 'Approve', 'Request', '2026-09-15 11:00:00',
+ 'Aprovou o pedido 38 de SAP Business One.'),
+(20, 'Assign', 'EmployeeLicense', '2026-09-15 11:00:00',
+ 'Atribuiu uma licença de SAP Business One ao pedido 38.'),
+(5, 'Create', 'Request', '2026-09-16 11:30:00',
+ 'Criou o pedido 20 de Zoom.'),
+(9, 'View', 'Request', '2026-09-17 10:00:00',
+ 'Consultou os pedidos pendentes para supervisão.'),
+(10, 'Create', 'Request', '2026-09-22 15:00:00',
+ 'Criou o pedido 39 de Postman.'),
+(8, 'Approve', 'Request', '2026-09-23 09:00:00',
+ 'Aprovou o pedido 39 de Postman.'),
+(8, 'Assign', 'EmployeeLicense', '2026-09-23 09:00:00',
+ 'Atribuiu uma licença de Postman ao pedido 39.'),
+(3, 'Create', 'Request', '2026-10-01 09:00:00',
+ 'Criou o pedido 40 de SAP Business One.'),
 (9, 'View', 'License', '2026-10-01 09:30:00',
  'Consultou a validade das licenças para supervisão.'),
-
--- Atividades sobre utilizadores e software
+(7, 'Revoke', 'EmployeeLicense', '2026-10-01 10:00:00',
+ 'Revogou a licença atribuída 21.'),
 (9, 'View', 'Employee', '2026-10-02 10:00:00',
  'Consultou os utilizadores da plataforma.'),
-
-(7, 'View', 'Software', '2026-10-05 11:00:00',
- 'Consultou o catálogo de software.'),
-
+(7, 'Approve', 'Request', '2026-10-02 14:00:00',
+ 'Aprovou o pedido 40 de SAP Business One.'),
+(7, 'Assign', 'EmployeeLicense', '2026-10-02 14:00:00',
+ 'Atribuiu uma licença de SAP Business One ao pedido 40.'),
+(2, 'Create', 'Request', '2026-10-05 09:00:00',
+ 'Criou o pedido 21 de Slack.'),
+(8, 'Approve', 'Request', '2026-10-06 16:00:00',
+ 'Aprovou o pedido 21 de Slack.'),
+(8, 'Assign', 'EmployeeLicense', '2026-10-06 16:00:00',
+ 'Atribuiu uma licença de Slack ao pedido 21.'),
+(11, 'Create', 'Request', '2026-10-12 11:00:00',
+ 'Criou o pedido 41 de Microsoft 365.'),
+(8, 'Approve', 'Request', '2026-10-13 09:00:00',
+ 'Aprovou o pedido 41 de Microsoft 365.'),
+(8, 'Assign', 'EmployeeLicense', '2026-10-13 09:00:00',
+ 'Atribuiu uma licença de Microsoft 365 ao pedido 41.'),
+(12, 'Create', 'Request', '2026-10-19 10:00:00',
+ 'Criou o pedido 42 de Adobe Creative Cloud.'),
+(7, 'Approve', 'Request', '2026-10-20 10:00:00',
+ 'Aprovou o pedido 42 de Adobe Creative Cloud.'),
+(7, 'Assign', 'EmployeeLicense', '2026-10-20 10:00:00',
+ 'Atribuiu uma licença de Adobe Creative Cloud ao pedido 42.'),
+(2, 'Create', 'Request', '2026-10-20 14:30:00',
+ 'Criou o pedido 22 de AutoCAD.'),
+(7, 'Reject', 'Request', '2026-10-24 10:00:00',
+ 'Rejeitou o pedido 22.'),
+(13, 'Create', 'Request', '2026-10-27 14:00:00',
+ 'Criou o pedido 43 de Power BI.'),
+(20, 'Reject', 'Request', '2026-10-29 10:00:00',
+ 'Rejeitou o pedido 43.'),
+(7, 'Revoke', 'EmployeeLicense', '2026-10-31 10:00:00',
+ 'Revogou a licença atribuída 25.'),
+(11, 'Create', 'Request', '2026-11-02 08:45:00',
+ 'Criou o pedido 23 de Visual Studio.'),
+(7, 'Approve', 'Request', '2026-11-04 12:00:00',
+ 'Aprovou o pedido 23 de Visual Studio.'),
+(7, 'Assign', 'EmployeeLicense', '2026-11-04 12:00:00',
+ 'Atribuiu uma licença de Visual Studio ao pedido 23.'),
+(15, 'Create', 'Request', '2026-11-05 09:00:00',
+ 'Criou o pedido 44 de JetBrains IntelliJ.'),
+(8, 'Approve', 'Request', '2026-11-06 10:00:00',
+ 'Aprovou o pedido 44 de JetBrains IntelliJ.'),
+(8, 'Assign', 'EmployeeLicense', '2026-11-06 10:00:00',
+ 'Atribuiu uma licença de JetBrains IntelliJ ao pedido 44.'),
+(18, 'Create', 'Request', '2026-11-10 11:00:00',
+ 'Criou o pedido 45 de Adobe Creative Cloud.'),
+(20, 'Approve', 'Request', '2026-11-11 09:30:00',
+ 'Aprovou o pedido 45 de Adobe Creative Cloud.'),
+(20, 'Assign', 'EmployeeLicense', '2026-11-11 09:30:00',
+ 'Atribuiu uma licença de Adobe Creative Cloud ao pedido 45.'),
+(1, 'Create', 'Request', '2026-11-12 10:00:00',
+ 'Criou o pedido 46 de Zoom.'),
+(7, 'Reject', 'Request', '2026-11-13 11:00:00',
+ 'Rejeitou o pedido 46.'),
+(8, 'Revoke', 'EmployeeLicense', '2026-11-16 10:00:00',
+ 'Revogou a licença atribuída 8.'),
+(4, 'Create', 'Request', '2026-11-18 16:00:00',
+ 'Criou o pedido 24 de Visual Studio.'),
+(8, 'Approve', 'Request', '2026-11-19 12:00:00',
+ 'Aprovou o pedido 24 de Visual Studio.'),
 (8, 'View', 'License', '2026-11-20 15:00:00',
- 'Consultou o stock disponível de licenças.');
+ 'Consultou o stock disponível de licenças.'),
+(17, 'Create', 'Request', '2026-11-24 09:00:00',
+ 'Criou o pedido 47 de Power BI.'),
+(10, 'Create', 'Request', '2026-11-25 10:00:00',
+ 'Criou o pedido 48 de Visual Studio.'),
+(20, 'Approve', 'Request', '2026-11-26 06:00:00',
+ 'Aprovou o pedido 48 de Visual Studio.'),
+(20, 'Create', 'Request', '2026-11-30 15:00:00',
+ 'Criou o pedido 49 de Zoom.'),
+(16, 'Create', 'Request', '2026-12-02 10:00:00',
+ 'Criou o pedido 50 de Figma.'),
+(15, 'Create', 'Request', '2026-12-03 09:30:00',
+ 'Criou o pedido 51 de SAP Business One.'),
+(11, 'Create', 'Request', '2026-12-04 14:00:00',
+ 'Criou o pedido 52 de Postman.'),
+(13, 'Create', 'Request', '2026-12-04 16:00:00',
+ 'Criou o pedido 53 de Slack.'),
+(8, 'Approve', 'Request', '2026-12-05 09:00:00',
+ 'Aprovou o pedido 53 de Slack.'),
+(8, 'Assign', 'EmployeeLicense', '2026-12-05 09:00:00',
+ 'Atribuiu uma licença de Slack ao pedido 53.');
 
 
  SELECT
