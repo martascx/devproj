@@ -1,4 +1,5 @@
-@baseUrl = http://localhost:5000
+# dotnet run: 5073 · Docker: 5000
+@baseUrl = http://localhost:5073
 @password = Teste-131678!
 
 ### 1. AUTENTICAÇÃO DOS 3 PERFIS
