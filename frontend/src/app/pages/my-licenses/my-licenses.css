@@ -9,3 +9,4 @@ dl { display: flex; gap: 2rem; margin: 0; }
 dt { font-size: 0.8rem; color: var(--muted); }
 dd { margin: 0; }
 .empty-card { grid-column: 1 / -1; text-align: center; padding: 2rem; }
+.email { color: var(--text); }

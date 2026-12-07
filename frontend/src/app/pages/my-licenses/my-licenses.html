@@ -28,8 +28,9 @@
             <span class="mono">{{ l.productKey }}</span>
             <button class="secondary small" (click)="copy(l)">Copiar</button>
           </div>
-        } @else if (l.email) {
-          <p class="muted">Ative com o seu email: <strong>{{ l.email }}</strong></p>
+        }
+        @if (l.email) {
+          <p class="muted">Associada a <strong class="email">{{ l.email }}</strong></p>
         }
 
         <dl>
