@@ -6,14 +6,15 @@ namespace KeyController.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(AuthService auth) : ControllerBase
+public class AuthController(AuthService authService) : ControllerBase
 {
     [HttpPost("login")]
-    public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        var response = await auth.LoginAsync(request);
-        return response is null
-            ? Unauthorized(new { message = "Email ou password inválidos." })
-            : response;
+        var response = await authService.LoginAsync(request);
+        if (response is null)
+            return Unauthorized(new { message = "Credenciais inválidas ou conta inativa." });
+
+        return Ok(response);
     }
 }
