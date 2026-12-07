@@ -1,3 +1,4 @@
 :host { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 1rem; }
 form { width: 100%; max-width: 380px; }
 button { width: 100%; }
+.theme { position: fixed; top: 1rem; right: 1rem; }

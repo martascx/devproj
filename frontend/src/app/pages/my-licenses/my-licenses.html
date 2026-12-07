@@ -1,0 +1,36 @@
+<h1>As minhas licenças</h1>
+<p class="muted">Licenças ativas associadas ao seu email da empresa.</p>
+
+@if (licenses.error()) {
+  <div class="message error">Não foi possível carregar as licenças.</div>
+} @else if (licenses.isLoading()) {
+  <p class="muted">A carregar...</p>
+} @else {
+  <table>
+    <thead>
+      <tr><th>Software</th><th>Chave de ativação</th><th>Email</th><th>Início</th><th>Validade</th></tr>
+    </thead>
+    <tbody>
+      @for (l of licenses.value(); track l.employeeLicenseId) {
+        <tr>
+          <td>{{ l.softwareName }}</td>
+          <td>
+            @if (l.productKey) {
+              <div class="mono">{{ l.productKey }}</div>
+              <button class="secondary small" (click)="copy(l)">
+                {{ copied() === l.employeeLicenseId ? 'Copiada' : 'Copiar' }}
+              </button>
+            } @else {
+              <span class="muted">—</span>
+            }
+          </td>
+          <td>{{ l.email ?? '—' }}</td>
+          <td>{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
+          <td>{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">Não tem licenças ativas.</td></tr>
+      }
+    </tbody>
+  </table>
+}

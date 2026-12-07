@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { roleLabels } from '../core/models';
+import { ThemeToggle } from '../shared/theme-toggle';
 
 interface MenuItem {
   path: string;
@@ -10,11 +11,15 @@ interface MenuItem {
 }
 
 // As opções do menu são acrescentadas à medida que as páginas são criadas
-const menu: MenuItem[] = [{ path: '/software', label: 'Software', access: 'all' }];
+const menu: MenuItem[] = [
+  { path: '/software', label: 'Software', access: 'all' },
+  { path: '/my-requests', label: 'Os meus pedidos', access: 'all' },
+  { path: '/my-licenses', label: 'As minhas licenças', access: 'all' },
+];
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ThemeToggle],
   templateUrl: './shell.html',
   styleUrl: './shell.css',
 })

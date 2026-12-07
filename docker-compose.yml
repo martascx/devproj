@@ -51,8 +51,6 @@ services:
         condition: service_completed_successfully
 
   frontend:
-    # Só arranca com --profile frontend, até existir a aplicação Angular
-    profiles: ["frontend"]
     build: ./frontend
     ports:
       - "8080:80"

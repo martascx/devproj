@@ -28,3 +28,27 @@ export interface NewRequest {
   urgency: Urgency;
   justification: string;
 }
+
+export interface RequestItem {
+  requestId: number;
+  employeeId: number;
+  employeeName: string;
+  softwareId: number;
+  softwareName: string;
+  urgency: Urgency;
+  status: string;
+  creationDateTime: string;
+  conclusionDate: string | null;
+  userJustification: string;
+  adminJustification: string | null;
+  adminId: number | null;
+}
+
+export interface MyLicense {
+  employeeLicenseId: number;
+  softwareName: string;
+  productKey: string | null;
+  email: string | null;
+  startDate: string | null;
+  expirationDate: string | null;
+}

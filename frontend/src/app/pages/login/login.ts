@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { apiError } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { ThemeToggle } from '../../shared/theme-toggle';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, ThemeToggle],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

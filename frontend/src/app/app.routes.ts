@@ -14,6 +14,14 @@ export const routes: Routes = [
         path: 'software',
         loadComponent: () => import('./pages/software/software').then((m) => m.SoftwarePage),
       },
+      {
+        path: 'my-requests',
+        loadComponent: () => import('./pages/my-requests/my-requests').then((m) => m.MyRequests),
+      },
+      {
+        path: 'my-licenses',
+        loadComponent: () => import('./pages/my-licenses/my-licenses').then((m) => m.MyLicenses),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

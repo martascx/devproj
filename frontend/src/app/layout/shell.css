@@ -1,23 +1,31 @@
 :host { display: flex; min-height: 100vh; }
 
 aside {
-  width: 230px;
+  width: 240px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: #14213d;
-  color: #fff;
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  border-right: 1px solid var(--border);
   padding: 1.25rem 1rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
 
-.brand { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; }
+.brand { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 1.5rem; }
 
 nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
-nav a { color: #cbd5e1; text-decoration: none; padding: 0.55rem 0.75rem; border-radius: 6px; }
-nav a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-nav a.active { background: var(--primary); color: #fff; }
+nav a { color: var(--sidebar-text); text-decoration: none; padding: 0.55rem 0.75rem; border-radius: 6px; }
+nav a:hover { background: var(--sidebar-hover); color: #fff; }
+nav a.active { background: var(--sidebar-active); color: #fff; }
 
-.user { display: flex; flex-direction: column; gap: 0.25rem; }
-.user span { color: #94a3b8; font-size: 0.85rem; margin-bottom: 0.5rem; }
+.user { display: flex; flex-direction: column; gap: 0.4rem; }
+.user strong { color: #fff; }
+.user span { font-size: 0.85rem; margin-bottom: 0.4rem; opacity: 0.8; }
+.user app-theme-toggle, .user button { width: 100%; }
+.logout { background: transparent; border-color: var(--sidebar-text); color: var(--sidebar-text); }
+.logout:hover:not(:disabled) { background: var(--sidebar-hover); border-color: #fff; color: #fff; }
 
 main { flex: 1; padding: 2rem; overflow-x: auto; }
