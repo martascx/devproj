@@ -1,0 +1,16 @@
+<aside>
+  <div class="brand">Key Controller</div>
+  <nav>
+    @for (item of menu(); track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+    }
+  </nav>
+  <div class="user">
+    <strong>{{ auth.user()?.name }}</strong>
+    <span>{{ roleLabel() }}</span>
+    <button class="secondary" (click)="auth.logout()">Sair</button>
+  </div>
+</aside>
+<main>
+  <router-outlet />
+</main>

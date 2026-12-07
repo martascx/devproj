@@ -1,0 +1,54 @@
+<h1>Software disponível</h1>
+
+@if (success()) {
+  <div class="message success">{{ success() }}</div>
+}
+@if (error()) {
+  <div class="message error">{{ error() }}</div>
+}
+
+@if (selected(); as software) {
+  <form class="card" (ngSubmit)="submit()">
+    <h2>Pedir licença de {{ software.name }}</h2>
+
+    <label for="urgency">Urgência</label>
+    <select id="urgency" name="urgency" [(ngModel)]="urgency">
+      <option value="Low">Baixa</option>
+      <option value="Medium">Média</option>
+      <option value="High">Alta</option>
+    </select>
+
+    <label for="justification">Justificação</label>
+    <textarea id="justification" name="justification" [(ngModel)]="justification" maxlength="255" required></textarea>
+
+    <div class="actions">
+      <button type="submit" [disabled]="saving() || !justification.trim()">
+        {{ saving() ? 'A enviar...' : 'Enviar pedido' }}
+      </button>
+      <button type="button" class="secondary" (click)="selected.set(null)">Cancelar</button>
+    </div>
+  </form>
+}
+
+@if (loading()) {
+  <p class="muted">A carregar...</p>
+} @else {
+  <table>
+    <thead>
+      <tr><th>Nome</th><th>Versão</th><th>Categoria</th><th>Empresa</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (item of software(); track item.softwareId) {
+        <tr>
+          <td>{{ item.name }}</td>
+          <td>{{ item.version ?? '—' }}</td>
+          <td>{{ item.category }}</td>
+          <td>{{ item.company }}</td>
+          <td><button class="secondary" (click)="open(item)">Pedir licença</button></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">Não há software registado.</td></tr>
+      }
+    </tbody>
+  </table>
+}

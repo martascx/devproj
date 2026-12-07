@@ -1,0 +1,35 @@
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../core/auth.service';
+import { roleLabels } from '../core/models';
+
+interface MenuItem {
+  path: string;
+  label: string;
+  access: 'all' | 'admin' | 'chief';
+}
+
+// As opções do menu são acrescentadas à medida que as páginas são criadas
+const menu: MenuItem[] = [{ path: '/software', label: 'Software', access: 'all' }];
+
+@Component({
+  selector: 'app-shell',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  templateUrl: './shell.html',
+  styleUrl: './shell.css',
+})
+export class Shell {
+  protected readonly auth = inject(AuthService);
+  protected readonly roleLabel = computed(() => {
+    const role = this.auth.user()?.role;
+    return role ? roleLabels[role] : '';
+  });
+  protected readonly menu = computed(() =>
+    menu.filter(
+      (item) =>
+        item.access === 'all' ||
+        (item.access === 'admin' && this.auth.isAdmin()) ||
+        (item.access === 'chief' && this.auth.isChief()),
+    ),
+  );
+}
