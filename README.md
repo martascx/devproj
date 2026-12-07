@@ -76,6 +76,15 @@ Fazer login em `POST http://localhost:5073/api/auth/login`:
 { "email": "ana.ferreira@empresa.pt", "password": "Teste-131678!" }
 ```
 
+Outros utilizadores de teste (mesma password):
+
+| Papel | Email |
+|---|---|
+| Colaborador | `ana.ferreira@empresa.pt` |
+| Administrador | `joao.silva@empresa.pt` |
+| Administrador | `pedro.costa@empresa.pt` |
+| Chefe de equipa (Superadministrator) | `maria.santos@empresa.pt` |
+
 A resposta traz um `token`, que se envia nos outros pedidos no cabeçalho `Authorization: Bearer <token>` (por exemplo em `GET /api/software`).
 
 Todos os utilizadores de teste têm a mesma password (apenas para desenvolvimento, dados fictícios). `rui.almeida@empresa.pt` está inativo e não consegue entrar.
