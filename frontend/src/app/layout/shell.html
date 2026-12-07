@@ -1,7 +1,10 @@
 <aside>
   <div class="brand">Key Controller</div>
   <nav>
-    @for (item of menu(); track item.path) {
+    @for (item of menu(); track item.path; let i = $index) {
+      @if (item.access !== 'all' && (i === 0 || menu()[i - 1].access !== item.access)) {
+        <div class="section">{{ item.access === 'admin' ? 'Administração' : 'Chefe de equipa' }}</div>
+      }
       <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
     }
   </nav>

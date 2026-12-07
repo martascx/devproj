@@ -1,0 +1,28 @@
+<h1>Utilizadores</h1>
+
+@if (employees.error()) {
+  <div class="message error">Não foi possível carregar os utilizadores.</div>
+} @else if (employees.isLoading()) {
+  <p class="muted">A carregar...</p>
+} @else {
+  <table>
+    <thead>
+      <tr><th>Nome</th><th>Email</th><th>Papel</th><th>Departamento</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      @for (e of employees.value(); track e.employeeId) {
+        <tr>
+          <td>{{ e.name }}</td>
+          <td>{{ e.email }}</td>
+          <td>{{ roleLabels[e.role] }}</td>
+          <td>{{ e.department }}</td>
+          <td>
+            <span class="badge" [class.success]="e.isActive" [class.danger]="!e.isActive">
+              {{ e.isActive ? 'Ativo' : 'Inativo' }}
+            </span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

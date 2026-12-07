@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards';
+import { authGuard, roleGuard } from './core/guards';
 import { Shell } from './layout/shell';
 
 export const routes: Routes = [
@@ -21,6 +21,29 @@ export const routes: Routes = [
       {
         path: 'my-licenses',
         loadComponent: () => import('./pages/my-licenses/my-licenses').then((m) => m.MyLicenses),
+      },
+      {
+        path: 'admin',
+        canActivate: [roleGuard('Administrator', 'Superadministrator')],
+        children: [
+          {
+            path: 'requests',
+            loadComponent: () => import('./pages/admin-requests/admin-requests').then((m) => m.AdminRequests),
+          },
+          {
+            path: 'licenses',
+            loadComponent: () =>
+              import('./pages/assigned-licenses/assigned-licenses').then((m) => m.AssignedLicenses),
+          },
+          {
+            path: 'employees',
+            loadComponent: () => import('./pages/employees/employees').then((m) => m.Employees),
+          },
+          {
+            path: 'activity',
+            loadComponent: () => import('./pages/activity/activity').then((m) => m.ActivityPage),
+          },
+        ],
       },
     ],
   },

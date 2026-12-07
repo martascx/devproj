@@ -52,3 +52,35 @@ export interface MyLicense {
   startDate: string | null;
   expirationDate: string | null;
 }
+
+export interface AssignedLicense {
+  employeeLicenseId: number;
+  employeeId: number;
+  employeeName: string;
+  softwareName: string;
+  productKey: string | null;
+  email: string | null;
+  isActive: boolean;
+  startDate: string | null;
+  expirationDate: string | null;
+  revokeDate: string | null;
+}
+
+export interface Employee {
+  employeeId: number;
+  name: string;
+  email: string;
+  role: Role;
+  department: string;
+  isActive: boolean;
+}
+
+export interface Activity {
+  registryId: number;
+  employeeId: number;
+  employeeName: string;
+  action: string;
+  entity: string;
+  registryDate: string;
+  details: string;
+}

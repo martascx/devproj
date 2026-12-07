@@ -1,0 +1,85 @@
+<h1>Pedidos</h1>
+
+<div class="filters">
+  <label for="status">Estado</label>
+  <select id="status" [ngModel]="status()" (ngModelChange)="status.set($event)">
+    <option value="Pending">Pendentes</option>
+    <option value="Approved - Awaiting License">À espera de licença</option>
+    <option value="Completed">Concluídos</option>
+    <option value="Rejected">Rejeitados</option>
+    <option value="">Todos</option>
+  </select>
+</div>
+
+@if (success()) {
+  <div class="message success">{{ success() }}</div>
+}
+@if (error()) {
+  <div class="message error">{{ error() }}</div>
+}
+
+@if (selected(); as s) {
+  <form class="card" (ngSubmit)="confirm()">
+    <h2>
+      {{ s.decision === 'approve' ? 'Aprovar' : 'Rejeitar' }} o pedido n.º {{ s.request.requestId }}
+      ({{ s.request.softwareName }}, {{ s.request.employeeName }})
+    </h2>
+    <p class="muted">Justificação do colaborador: {{ s.request.userJustification }}</p>
+
+    <label for="justification">
+      Justificação {{ s.decision === 'approve' ? '(opcional)' : '(obrigatória)' }}
+    </label>
+    <textarea id="justification" name="justification" [(ngModel)]="justification" maxlength="255"></textarea>
+
+    <div class="actions">
+      <button
+        type="submit"
+        [class.danger]="s.decision === 'reject'"
+        [disabled]="saving() || (s.decision === 'reject' && !justification.trim())"
+      >
+        {{ s.decision === 'approve' ? 'Aprovar' : 'Rejeitar' }}
+      </button>
+      <button type="button" class="secondary" (click)="selected.set(null)">Cancelar</button>
+    </div>
+  </form>
+}
+
+@if (requests.error()) {
+  <div class="message error">Não foi possível carregar os pedidos.</div>
+} @else if (requests.isLoading()) {
+  <p class="muted">A carregar...</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>N.º</th><th>Colaborador</th><th>Software</th><th>Urgência</th><th>Estado</th>
+        <th>Criado</th><th>Justificação</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of requests.value(); track r.requestId) {
+        <tr>
+          <td>{{ r.requestId }}</td>
+          <td>{{ r.employeeName }}</td>
+          <td>{{ r.softwareName }}</td>
+          <td><app-urgency [urgency]="r.urgency" /></td>
+          <td><app-status [status]="r.status" /></td>
+          <td>{{ r.creationDateTime | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ r.userJustification }}</td>
+          <td>
+            @if (canDecide(r)) {
+              <div class="actions">
+                <button class="small" (click)="open(r, 'approve')">Aprovar</button>
+                <button class="small secondary" (click)="open(r, 'reject')">Rejeitar</button>
+              </div>
+            } @else if (r.employeeId === auth.employeeId()) {
+              <span class="muted">Pedido próprio</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="muted">Não há pedidos neste estado.</td></tr>
+      }
+    </tbody>
+  </table>
+}

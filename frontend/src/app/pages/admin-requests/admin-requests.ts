@@ -1,0 +1,79 @@
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { environment } from '../../../environments/environment';
+import { apiError } from '../../core/api-error';
+import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+import { RequestItem } from '../../core/models';
+import { StatusBadge, UrgencyBadge } from '../../shared/badges';
+
+type Decision = 'approve' | 'reject';
+
+@Component({
+  selector: 'app-admin-requests',
+  imports: [DatePipe, FormsModule, StatusBadge, UrgencyBadge],
+  templateUrl: './admin-requests.html',
+})
+export class AdminRequests {
+  private readonly api = inject(ApiService);
+  protected readonly auth = inject(AuthService);
+
+  protected readonly status = signal('Pending');
+  protected readonly requests = httpResource<RequestItem[]>(
+    () => `${environment.apiUrl}/requests${this.status() ? `?status=${encodeURIComponent(this.status())}` : ''}`,
+    { defaultValue: [] },
+  );
+
+  protected readonly selected = signal<{ request: RequestItem; decision: Decision } | null>(null);
+  protected readonly saving = signal(false);
+  protected readonly error = signal('');
+  protected readonly success = signal('');
+  protected justification = '';
+
+  // Só pedidos em aberto e que não são do próprio administrador
+  canDecide(request: RequestItem) {
+    return (
+      (request.status === 'Pending' || request.status === 'Approved - Awaiting License') &&
+      request.employeeId !== this.auth.employeeId()
+    );
+  }
+
+  open(request: RequestItem, decision: Decision) {
+    this.selected.set({ request, decision });
+    this.justification = '';
+    this.error.set('');
+    this.success.set('');
+  }
+
+  confirm() {
+    const selected = this.selected();
+    if (!selected) return;
+    const { request, decision } = selected;
+    const text = this.justification.trim();
+
+    this.saving.set(true);
+    const call =
+      decision === 'approve'
+        ? this.api.approveRequest(request.requestId, text || null)
+        : this.api.rejectRequest(request.requestId, text);
+
+    call.subscribe({
+      next: () => {
+        this.success.set(
+          decision === 'approve'
+            ? `Pedido n.º ${request.requestId} aprovado. Se havia stock, a licença foi atribuída.`
+            : `Pedido n.º ${request.requestId} rejeitado.`,
+        );
+        this.selected.set(null);
+        this.saving.set(false);
+        this.requests.reload();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.error.set(apiError(error));
+        this.saving.set(false);
+      },
+    });
+  }
+}

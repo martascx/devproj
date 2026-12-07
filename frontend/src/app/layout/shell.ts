@@ -15,6 +15,10 @@ const menu: MenuItem[] = [
   { path: '/software', label: 'Software', access: 'all' },
   { path: '/my-requests', label: 'Os meus pedidos', access: 'all' },
   { path: '/my-licenses', label: 'As minhas licenças', access: 'all' },
+  { path: '/admin/requests', label: 'Pedidos', access: 'admin' },
+  { path: '/admin/licenses', label: 'Licenças atribuídas', access: 'admin' },
+  { path: '/admin/employees', label: 'Utilizadores', access: 'admin' },
+  { path: '/admin/activity', label: 'Atividade', access: 'admin' },
 ];
 
 @Component({
