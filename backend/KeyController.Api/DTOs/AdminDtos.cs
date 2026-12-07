@@ -1,13 +1,21 @@
 namespace KeyController.Api.DTOs;
 
-public record AssignedLicenseDto(
-    int EmployeeLicenseId, int EmployeeId, string EmployeeName, string SoftwareName,
-    string? ProductKey, string? Email, bool IsActive,
-    DateOnly? StartDate, DateOnly? ExpirationDate, DateOnly? RevokeDate);
-
 public record EmployeeDto(
     int EmployeeId, string Name, string Email, string Role, string Department, bool IsActive);
 
-public record ActivityDto(
-    int RegistryId, int EmployeeId, string EmployeeName, string Action, string Entity,
-    DateTime RegistryDate, string Details);
+public record ActivityLogDto(
+    int RegistryId, string EmployeeName, string EmployeeRole, string Action,
+    string Entity, DateTime RegistryDate, string Details);
+
+public record StatusMetricDto(string Status, int Count);
+
+public record SoftwareStockMetricDto(string SoftwareName, int TotalQuantity, int AvailableStock, int ActiveUsers);
+
+public record AdminMetricsDto(
+    int TotalRequests,
+    int PendingRequests,
+    int AwaitingLicenseRequests,
+    double AverageResolutionHours,
+    int TotalActiveLicenses,
+    List<StatusMetricDto> RequestsByStatus,
+    List<SoftwareStockMetricDto> StockBySoftware);

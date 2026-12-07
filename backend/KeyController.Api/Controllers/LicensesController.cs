@@ -5,19 +5,47 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KeyController.Api.Controllers;
 
-public class LicensesController(LicenseService licenses) : ApiControllerBase
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class LicensesController(LicenseService licenseService) : ControllerBase
 {
+    private int CurrentUserId => int.Parse(User.FindFirst("sub")!.Value);
+
+    [HttpGet("my")]
+    public async Task<IActionResult> GetMyLicenses() =>
+        Ok(await licenseService.GetActiveAsync(CurrentUserId));
+
+    // Admin consulta para atribuir; Superadmin consulta para gerir reposição de stock
     [HttpGet]
-    [Authorize(Roles = Admins)]
-    public async Task<List<AssignedLicenseDto>> GetAll([FromQuery] int? employeeId, [FromQuery] bool? active) =>
-        await licenses.GetAllAsync(employeeId, active);
+    [Authorize(Roles = "Administrator,Superadministrator")]
+    public async Task<IActionResult> GetStock() =>
+        Ok(await licenseService.GetStockAsync());
 
-    [HttpGet("mine")]
-    public async Task<List<MyLicenseDto>> GetMine() =>
-        await licenses.GetActiveAsync(CurrentEmployeeId);
+    // Operação diária exclusiva do Administrador
+    [HttpGet("assigned")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> GetAllAssigned() =>
+        Ok(await licenseService.GetAllAssignedAsync());
 
-    [HttpPost("{id:int}/revoke")]
-    [Authorize(Roles = Admins)]
-    public async Task<IActionResult> Revoke(int id) =>
-        FromResult(await licenses.RevokeAsync(id, CurrentEmployeeId));
+    [HttpPut("assigned/{id:int}/revoke")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Revoke(int id)
+    {
+        var result = await licenseService.RevokeAsync(id, CurrentUserId);
+        return result.Error is null
+            ? StatusCode(result.StatusCode, new { id = result.Id })
+            : StatusCode(result.StatusCode, new { message = result.Error });
+    }
+
+    // Reposição de stock exclusiva do Superadministrador
+    [HttpPost]
+    [Authorize(Roles = "Superadministrator")]
+    public async Task<IActionResult> CreateBatch([FromBody] CreateLicenseBatchDto dto)
+    {
+        var result = await licenseService.CreateBatchAsync(CurrentUserId, dto);
+        return result.Error is null
+            ? StatusCode(result.StatusCode, new { id = result.Id })
+            : StatusCode(result.StatusCode, new { message = result.Error });
+    }
 }
