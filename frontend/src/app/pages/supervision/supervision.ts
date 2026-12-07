@@ -4,11 +4,12 @@ import { Component, computed } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Activity, AdminMetrics } from '../../core/models';
 import { StatusBadge } from '../../shared/badges';
+import { Skeleton } from '../../shared/table';
 import { actionLabels, entityLabels } from '../activity/activity';
 
 @Component({
   selector: 'app-supervision',
-  imports: [DatePipe, DecimalPipe, StatusBadge],
+  imports: [DatePipe, DecimalPipe, Skeleton, StatusBadge],
   templateUrl: './supervision.html',
   styleUrl: './supervision.css',
 })

@@ -1,8 +1,13 @@
-<h1>Registo de atividade</h1>
+<header class="page-header">
+  <div>
+    <h1>Registo de atividade</h1>
+    <p class="muted">Tudo o que foi feito na plataforma, das ações mais recentes para as mais antigas.</p>
+  </div>
+</header>
 
-<div class="filters">
-  <label for="entity">Sobre</label>
-  <select id="entity" [ngModel]="entity()" (ngModelChange)="entity.set($event)">
+<div class="toolbar">
+  <app-search [table]="table" placeholder="Pesquisar por utilizador ou detalhes" />
+  <select aria-label="Sobre" [ngModel]="entity()" (ngModelChange)="entity.set($event)">
     <option value="">Tudo</option>
     @for (e of entities; track e[0]) {
       <option [value]="e[0]">{{ e[1] }}</option>
@@ -13,25 +18,35 @@
 @if (activity.error()) {
   <div class="message error">Não foi possível carregar o registo.</div>
 } @else if (activity.isLoading()) {
-  <p class="muted">A carregar...</p>
+  <app-skeleton />
 } @else {
-  <table>
-    <thead>
-      <tr><th>Data</th><th>Utilizador</th><th>Papel</th><th>Ação</th><th>Sobre</th><th>Detalhes</th></tr>
-    </thead>
-    <tbody>
-      @for (a of activity.value(); track a.registryId) {
+  <div class="table-wrap">
+    <table>
+      <thead>
         <tr>
-          <td>{{ a.registryDate | date: 'dd/MM/yyyy HH:mm' }}</td>
-          <td>{{ a.employeeName }}</td>
-          <td>{{ roleLabels[a.employeeRole] ?? a.employeeRole }}</td>
-          <td>{{ actionLabels[a.action] ?? a.action }}</td>
-          <td>{{ entityLabels[a.entity] ?? a.entity }}</td>
-          <td>{{ a.details }}</td>
+          <th sort="registryDate" [table]="table">Data</th>
+          <th sort="employeeName" [table]="table">Utilizador</th>
+          <th sort="employeeRole" [table]="table">Papel</th>
+          <th sort="action" [table]="table">Ação</th>
+          <th sort="entity" [table]="table">Sobre</th>
+          <th>Detalhes</th>
         </tr>
-      } @empty {
-        <tr><td colspan="6" class="muted">Sem registos.</td></tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (a of table.visible(); track a.registryId) {
+          <tr>
+            <td class="nowrap">{{ a.registryDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ a.employeeName }}</td>
+            <td>{{ roleLabels[a.employeeRole] ?? a.employeeRole }}</td>
+            <td>{{ actionLabels[a.action] ?? a.action }}</td>
+            <td>{{ entityLabels[a.entity] ?? a.entity }}</td>
+            <td>{{ a.details }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty">Sem registos.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager [table]="table" />
 }

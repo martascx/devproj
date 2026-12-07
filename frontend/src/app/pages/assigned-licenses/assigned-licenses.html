@@ -1,60 +1,86 @@
-<h1>Licenças atribuídas</h1>
+<header class="page-header">
+  <div>
+    <h1>Licenças atribuídas</h1>
+    <p class="muted">Licenças em uso pela equipa. Ao revogar, a chave deixa de estar associada ao email e volta ao stock.</p>
+  </div>
+</header>
 
-<div class="filters">
-  <label for="active">Mostrar</label>
-  <select id="active" [ngModel]="active()" (ngModelChange)="active.set($event)">
+<div class="toolbar">
+  <app-search [table]="table" placeholder="Pesquisar por colaborador, software ou email" />
+  <select aria-label="Mostrar" [ngModel]="active()" (ngModelChange)="active.set($event)">
     <option value="true">Ativas</option>
     <option value="false">Revogadas</option>
     <option value="">Todas</option>
   </select>
 </div>
 
-@if (success()) {
-  <div class="message success">{{ success() }}</div>
-}
-@if (error()) {
-  <div class="message error">{{ error() }}</div>
-}
-
 @if (licenses.error()) {
   <div class="message error">Não foi possível carregar as licenças.</div>
 } @else if (licenses.isLoading()) {
-  <p class="muted">A carregar...</p>
+  <app-skeleton />
 } @else {
-  <table>
-    <thead>
-      <tr>
-        <th>Colaborador</th><th>Software</th><th>Chave</th><th>Email</th>
-        <th>Início</th><th>Validade</th><th>Estado</th><th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (l of filtered(); track l.employeeLicenseId) {
+  <div class="table-wrap">
+    <table>
+      <thead>
         <tr>
-          <td>{{ l.employeeName }}</td>
-          <td>{{ l.softwareName }}</td>
-          <td class="mono nowrap" [title]="l.productKey ?? ''">
-            {{ l.productKey ? l.productKey.slice(0, 12) + '…' : '—' }}
-          </td>
-          <td>{{ l.email ?? '—' }}</td>
-          <td>{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
-          <td>{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</td>
-          <td>
-            @if (l.isActive) {
-              <span class="badge success">Ativa</span>
-            } @else {
-              <span class="badge danger">Revogada {{ l.revokeDate | date: 'dd/MM/yyyy' }}</span>
-            }
-          </td>
-          <td>
-            @if (l.isActive) {
-              <button class="small danger" (click)="revoke(l)">Revogar</button>
-            }
-          </td>
+          <th sort="employeeName" [table]="table">Colaborador</th>
+          <th sort="softwareName" [table]="table">Software</th>
+          <th>Chave</th>
+          <th sort="email" [table]="table">Email</th>
+          <th sort="startDate" [table]="table">Início</th>
+          <th sort="expirationDate" [table]="table">Validade</th>
+          <th sort="isActive" [table]="table">Estado</th>
+          <th><span class="sr-only">Ações</span></th>
         </tr>
-      } @empty {
-        <tr><td colspan="8" class="muted">Não há licenças.</td></tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (l of table.visible(); track l.employeeLicenseId) {
+          <tr>
+            <td>{{ l.employeeName }}</td>
+            <td>{{ l.softwareName }}</td>
+            <td class="mono nowrap" [title]="l.productKey ?? ''">
+              {{ l.productKey ? l.productKey.slice(0, 12) + '…' : '—' }}
+            </td>
+            <td>{{ l.email ?? '—' }}</td>
+            <td class="nowrap">{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
+            <td class="nowrap">{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</td>
+            <td>
+              @if (l.isActive) {
+                <span class="badge success">Ativa</span>
+              } @else {
+                <span class="badge danger">Revogada {{ l.revokeDate | date: 'dd/MM/yyyy' }}</span>
+              }
+            </td>
+            <td>
+              @if (l.isActive) {
+                <button class="small secondary" (click)="revoking.set(l)">Revogar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty">
+              {{ table.query() ? 'Nenhuma licença corresponde à pesquisa.' : 'Não há licenças.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager [table]="table" />
+}
+
+@if (revoking(); as l) {
+  <app-modal title="Revogar licença" (close)="revoking.set(null)">
+    <form (ngSubmit)="revoke()">
+      <p>
+        Vai revogar a licença de <strong>{{ l.softwareName }}</strong> de <strong>{{ l.employeeName }}</strong>.
+      </p>
+      <p class="muted">O colaborador deixa de ter acesso e a licença volta ao stock. Esta ação não pode ser desfeita.</p>
+      <div class="actions end">
+        <button type="button" class="secondary" (click)="revoking.set(null)">Cancelar</button>
+        <button type="submit" class="danger" [disabled]="saving()">Revogar licença</button>
+      </div>
+    </form>
+  </app-modal>
 }

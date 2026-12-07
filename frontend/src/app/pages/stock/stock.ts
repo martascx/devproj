@@ -7,20 +7,27 @@ import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LicenseStock, Software } from '../../core/models';
+import { Modal } from '../../shared/modal';
+import { NotifyService } from '../../shared/notify';
+import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 @Component({
   selector: 'app-stock',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, Modal, Pager, Search, Skeleton, SortHeader],
   templateUrl: './stock.html',
 })
 export class StockPage {
   private readonly api = inject(ApiService);
+  private readonly notify = inject(NotifyService);
   protected readonly auth = inject(AuthService);
 
   protected readonly lots = httpResource<LicenseStock[]>(() => `${environment.apiUrl}/licenses`, {
     defaultValue: [],
+  });
+  protected readonly table = tableState(() => this.lots.value(), (l) => `${l.licenseId} ${l.softwareName}`, {
+    sort: 'softwareName',
   });
   // A lista de software só é precisa para o chefe criar lotes
   protected readonly software = httpResource<Software[]>(
@@ -30,8 +37,6 @@ export class StockPage {
 
   protected readonly adding = signal(false);
   protected readonly saving = signal(false);
-  protected readonly error = signal('');
-  protected readonly success = signal('');
   protected softwareId: number | null = null;
   protected quantity = 10;
   protected startDate = today();
@@ -42,8 +47,6 @@ export class StockPage {
     this.quantity = 10;
     this.startDate = today();
     this.expirationDate = '';
-    this.error.set('');
-    this.success.set('');
     this.adding.set(true);
   }
 
@@ -59,13 +62,13 @@ export class StockPage {
       })
       .subscribe({
         next: ({ id }) => {
-          this.success.set(`Lote n.º ${id} criado com ${this.quantity} licenças.`);
+          this.notify.success(`Lote n.º ${id} criado com ${this.quantity} licenças.`);
           this.adding.set(false);
           this.saving.set(false);
           this.lots.reload();
         },
         error: (error: HttpErrorResponse) => {
-          this.error.set(apiError(error));
+          this.notify.error(apiError(error));
           this.saving.set(false);
         },
       });

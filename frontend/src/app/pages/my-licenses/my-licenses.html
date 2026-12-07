@@ -1,36 +1,47 @@
-<h1>As minhas licenças</h1>
-<p class="muted">Licenças ativas associadas ao seu email da empresa.</p>
+<header class="page-header">
+  <div>
+    <h1>As minhas licenças</h1>
+    <p class="muted">Licenças ativas associadas ao seu email da empresa.</p>
+  </div>
+</header>
 
 @if (licenses.error()) {
   <div class="message error">Não foi possível carregar as licenças.</div>
 } @else if (licenses.isLoading()) {
-  <p class="muted">A carregar...</p>
+  <app-skeleton [rows]="3" />
 } @else {
-  <table>
-    <thead>
-      <tr><th>Software</th><th>Chave de ativação</th><th>Email</th><th>Início</th><th>Validade</th></tr>
-    </thead>
-    <tbody>
-      @for (l of licenses.value(); track l.employeeLicenseId) {
-        <tr>
-          <td>{{ l.softwareName }}</td>
-          <td>
-            @if (l.productKey) {
-              <div class="mono">{{ l.productKey }}</div>
-              <button class="secondary small" (click)="copy(l)">
-                {{ copied() === l.employeeLicenseId ? 'Copiada' : 'Copiar' }}
-              </button>
-            } @else {
-              <span class="muted">—</span>
-            }
-          </td>
-          <td>{{ l.email ?? '—' }}</td>
-          <td>{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
-          <td>{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</td>
-        </tr>
-      } @empty {
-        <tr><td colspan="5" class="muted">Não tem licenças ativas.</td></tr>
-      }
-    </tbody>
-  </table>
+  <div class="cards">
+    @for (l of licenses.value(); track l.employeeLicenseId) {
+      <article class="card license">
+        <header>
+          <h2>{{ l.softwareName }}</h2>
+          @let days = daysLeft(l);
+          @if (days !== null && days <= 30) {
+            <span class="badge" [class.warning]="days > 0" [class.danger]="days <= 0">
+              {{ days > 0 ? 'Expira em ' + days + (days === 1 ? ' dia' : ' dias') : 'Expirada' }}
+            </span>
+          }
+        </header>
+
+        @if (l.productKey) {
+          <div class="key">
+            <span class="mono">{{ l.productKey }}</span>
+            <button class="secondary small" (click)="copy(l)">Copiar</button>
+          </div>
+        } @else if (l.email) {
+          <p class="muted">Ative com o seu email: <strong>{{ l.email }}</strong></p>
+        }
+
+        <dl>
+          <div><dt>Início</dt><dd>{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</dd></div>
+          <div><dt>Validade</dt><dd>{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</dd></div>
+        </dl>
+      </article>
+    } @empty {
+      <div class="card empty-card">
+        <p>Não tem licenças ativas.</p>
+        <a class="button" routerLink="/software">Pedir uma licença</a>
+      </div>
+    }
+  </div>
 }

@@ -6,37 +6,52 @@ import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AssignedLicense } from '../../core/models';
+import { Modal } from '../../shared/modal';
+import { NotifyService } from '../../shared/notify';
+import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 @Component({
   selector: 'app-assigned-licenses',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, Modal, Pager, Search, Skeleton, SortHeader],
   templateUrl: './assigned-licenses.html',
 })
 export class AssignedLicenses {
   private readonly api = inject(ApiService);
+  private readonly notify = inject(NotifyService);
 
-  // 'true' = ativas, 'false' = revogadas, '' = todas (filtro feito no browser)
+  // 'true' = ativas, 'false' = revogadas, '' = todas
   protected readonly active = signal('true');
   protected readonly licenses = httpResource<AssignedLicense[]>(() => `${environment.apiUrl}/licenses/assigned`, {
     defaultValue: [],
   });
-  protected readonly filtered = computed(() =>
+  private readonly filtered = computed(() =>
     this.licenses.value().filter((l) => this.active() === '' || String(l.isActive) === this.active()),
   );
-  protected readonly error = signal('');
-  protected readonly success = signal('');
+  protected readonly table = tableState(
+    () => this.filtered(),
+    (l) => `${l.employeeName} ${l.softwareName} ${l.email ?? ''}`,
+    { sort: 'startDate', desc: true },
+  );
 
-  revoke(license: AssignedLicense) {
-    if (!confirm(`Revogar a licença de ${license.softwareName} de ${license.employeeName}?`)) return;
+  protected readonly revoking = signal<AssignedLicense | null>(null);
+  protected readonly saving = signal(false);
 
-    this.error.set('');
-    this.success.set('');
+  revoke() {
+    const license = this.revoking();
+    if (!license) return;
+
+    this.saving.set(true);
     this.api.revokeLicense(license.employeeLicenseId).subscribe({
       next: () => {
-        this.success.set(`Licença de ${license.softwareName} de ${license.employeeName} revogada.`);
+        this.notify.success(`Licença de ${license.softwareName} de ${license.employeeName} revogada.`);
+        this.revoking.set(null);
+        this.saving.set(false);
         this.licenses.reload();
       },
-      error: (error: HttpErrorResponse) => this.error.set(apiError(error)),
+      error: (error: HttpErrorResponse) => {
+        this.notify.error(apiError(error));
+        this.saving.set(false);
+      },
     });
   }
 }

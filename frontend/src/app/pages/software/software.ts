@@ -6,21 +6,28 @@ import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { NewSoftware, Software, Urgency } from '../../core/models';
+import { Modal } from '../../shared/modal';
+import { NotifyService } from '../../shared/notify';
+import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 @Component({
   selector: 'app-software',
-  imports: [FormsModule],
+  imports: [FormsModule, Modal, Pager, Search, Skeleton, SortHeader],
   templateUrl: './software.html',
 })
 export class SoftwarePage {
   private readonly api = inject(ApiService);
+  private readonly notify = inject(NotifyService);
   protected readonly auth = inject(AuthService);
 
   protected readonly software = httpResource<Software[]>(() => `${environment.apiUrl}/software`, {
     defaultValue: [],
   });
-  protected readonly error = signal('');
-  protected readonly success = signal('');
+  protected readonly table = tableState(
+    () => this.software.value(),
+    (s) => `${s.name} ${s.category} ${s.company}`,
+    { sort: 'name' },
+  );
   protected readonly saving = signal(false);
 
   // Pedido de licença
@@ -33,18 +40,14 @@ export class SoftwarePage {
   protected newSoftware: NewSoftware = this.emptySoftware();
 
   open(software: Software) {
-    this.adding.set(false);
     this.selected.set(software);
     this.urgency = 'Medium';
     this.justification = '';
-    this.clearMessages();
   }
 
   openAdd() {
-    this.selected.set(null);
     this.newSoftware = this.emptySoftware();
     this.adding.set(true);
-    this.clearMessages();
   }
 
   submitRequest() {
@@ -55,7 +58,7 @@ export class SoftwarePage {
     this.api
       .createRequest({ softwareId: software.softwareId, urgency: this.urgency, justification: this.justification.trim() })
       .subscribe({
-        next: ({ id }) => this.done(`Pedido n.º ${id} de ${software.name} criado. Pode acompanhá-lo em "Os meus pedidos".`),
+        next: ({ id }) => this.done(`Pedido n.º ${id} de ${software.name} enviado. Acompanhe-o em "Os meus pedidos".`),
         error: (error: HttpErrorResponse) => this.failed(error),
       });
   }
@@ -67,7 +70,7 @@ export class SoftwarePage {
       .createSoftware({ ...s, name: s.name.trim(), version: s.version?.trim() || null })
       .subscribe({
         next: (created) => {
-          this.done(`Software ${created.name} adicionado ao catálogo.`);
+          this.done(`${created.name} adicionado ao catálogo.`);
           this.software.reload();
         },
         error: (error: HttpErrorResponse) => this.failed(error),
@@ -75,20 +78,15 @@ export class SoftwarePage {
   }
 
   private done(message: string) {
-    this.success.set(message);
+    this.notify.success(message);
     this.selected.set(null);
     this.adding.set(false);
     this.saving.set(false);
   }
 
   private failed(error: HttpErrorResponse) {
-    this.error.set(apiError(error));
+    this.notify.error(apiError(error));
     this.saving.set(false);
-  }
-
-  private clearMessages() {
-    this.error.set('');
-    this.success.set('');
   }
 
   private emptySoftware(): NewSoftware {

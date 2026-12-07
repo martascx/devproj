@@ -1,0 +1,6 @@
+h2 { margin-top: 0.5rem; }
+.alert { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; border-left: 4px solid var(--warning); }
+.recent-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.5rem; }
+.recent-header h2 { margin: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--border); }
+.recent p { margin: 0.5rem 0 0; }

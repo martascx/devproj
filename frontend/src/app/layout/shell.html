@@ -1,20 +1,29 @@
 <aside>
-  <div class="brand">Key Controller</div>
-  <nav>
-    @for (item of menu(); track item.path; let i = $index) {
+  <div class="brand"><span class="logo" aria-hidden="true">K</span> Key Controller</div>
+  <nav aria-label="Menu principal">
+    @for (item of menu(); track item.label; let i = $index) {
       @if (item.access !== 'all' && (i === 0 || menu()[i - 1].access !== item.access)) {
         <div class="section">{{ item.access === 'admin' ? 'Administração' : 'Chefe de equipa' }}</div>
       }
-      <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+      <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <app-icon [name]="item.icon" />
+        {{ item.label }}
+      </a>
     }
   </nav>
   <div class="user">
-    <strong>{{ auth.user()?.name }}</strong>
-    <span>{{ roleLabel() }}</span>
+    <div class="profile">
+      <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+      <div>
+        <strong>{{ auth.user()?.name }}</strong>
+        <span>{{ roleLabel() }}</span>
+      </div>
+    </div>
     <app-theme-toggle />
-    <button class="logout" (click)="auth.logout()">Sair</button>
+    <button class="logout" (click)="auth.logout()"><app-icon name="logout" /> Sair</button>
   </div>
 </aside>
+
 <main>
   <router-outlet />
 </main>

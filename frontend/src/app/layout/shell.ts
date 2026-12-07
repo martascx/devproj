@@ -2,31 +2,33 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { roleLabels } from '../core/models';
+import { Icon } from '../shared/icon';
 import { ThemeToggle } from '../shared/theme-toggle';
 
 interface MenuItem {
   path: string;
   label: string;
+  icon: string;
   access: 'all' | 'admin' | 'chief';
 }
 
-// As opções do menu são acrescentadas à medida que as páginas são criadas
 const menu: MenuItem[] = [
-  { path: '/software', label: 'Software', access: 'all' },
-  { path: '/my-requests', label: 'Os meus pedidos', access: 'all' },
-  { path: '/my-licenses', label: 'As minhas licenças', access: 'all' },
-  { path: '/admin/requests', label: 'Pedidos', access: 'admin' },
-  { path: '/admin/licenses', label: 'Licenças atribuídas', access: 'admin' },
-  { path: '/stock', label: 'Stock de licenças', access: 'admin' },
-  { path: '/chief/supervision', label: 'Supervisão da equipa', access: 'chief' },
-  { path: '/stock', label: 'Stock e lotes', access: 'chief' },
-  { path: '/chief/employees', label: 'Utilizadores', access: 'chief' },
-  { path: '/chief/activity', label: 'Atividade', access: 'chief' },
+  { path: '/home', label: 'Início', icon: 'home', access: 'all' },
+  { path: '/software', label: 'Software', icon: 'software', access: 'all' },
+  { path: '/my-requests', label: 'Os meus pedidos', icon: 'requests', access: 'all' },
+  { path: '/my-licenses', label: 'As minhas licenças', icon: 'key', access: 'all' },
+  { path: '/admin/requests', label: 'Pedidos', icon: 'inbox', access: 'admin' },
+  { path: '/admin/licenses', label: 'Licenças atribuídas', icon: 'assigned', access: 'admin' },
+  { path: '/stock', label: 'Stock de licenças', icon: 'stock', access: 'admin' },
+  { path: '/chief/supervision', label: 'Supervisão da equipa', icon: 'chart', access: 'chief' },
+  { path: '/stock', label: 'Stock e lotes', icon: 'stock', access: 'chief' },
+  { path: '/chief/employees', label: 'Utilizadores', icon: 'users', access: 'chief' },
+  { path: '/chief/activity', label: 'Atividade', icon: 'activity', access: 'chief' },
 ];
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ThemeToggle],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, ThemeToggle],
   templateUrl: './shell.html',
   styleUrl: './shell.css',
 })
@@ -36,6 +38,13 @@ export class Shell {
     const role = this.auth.user()?.role;
     return role ? roleLabels[role] : '';
   });
+  protected readonly initials = computed(() =>
+    (this.auth.user()?.name ?? '')
+      .split(' ')
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join(''),
+  );
   protected readonly menu = computed(() =>
     menu.filter(
       (item) =>

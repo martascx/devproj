@@ -1,94 +1,115 @@
-<div class="title">
-  <h1>Software disponível</h1>
-  @if (auth.isAdmin() && !adding()) {
+<header class="page-header">
+  <div>
+    <h1>Software disponível</h1>
+    <p class="muted">Escolha o software de que precisa e peça uma licença. Um administrador analisa o pedido.</p>
+  </div>
+  @if (auth.isAdmin()) {
     <button class="secondary" (click)="openAdd()">+ Adicionar software</button>
   }
+</header>
+
+<div class="toolbar">
+  <app-search [table]="table" placeholder="Pesquisar por nome, categoria ou empresa" />
 </div>
-
-@if (success()) {
-  <div class="message success">{{ success() }}</div>
-}
-@if (error()) {
-  <div class="message error">{{ error() }}</div>
-}
-
-@if (adding()) {
-  <form class="card" (ngSubmit)="submitSoftware()">
-    <h2>Adicionar software ao catálogo</h2>
-    <div class="grid">
-      <div>
-        <label for="name">Nome</label>
-        <input id="name" name="name" [(ngModel)]="newSoftware.name" maxlength="50" required />
-      </div>
-      <div>
-        <label for="version">Versão (opcional)</label>
-        <input id="version" name="version" [(ngModel)]="newSoftware.version" maxlength="10" />
-      </div>
-      <div>
-        <label for="category">Categoria</label>
-        <input id="category" name="category" [(ngModel)]="newSoftware.category" maxlength="20" required />
-      </div>
-      <div>
-        <label for="company">Empresa</label>
-        <input id="company" name="company" [(ngModel)]="newSoftware.company" maxlength="20" required />
-      </div>
-    </div>
-    <div class="actions">
-      <button
-        type="submit"
-        [disabled]="saving() || !newSoftware.name.trim() || !newSoftware.category.trim() || !newSoftware.company.trim()"
-      >
-        Adicionar
-      </button>
-      <button type="button" class="secondary" (click)="adding.set(false)">Cancelar</button>
-    </div>
-  </form>
-}
-
-@if (selected(); as software) {
-  <form class="card" (ngSubmit)="submitRequest()">
-    <h2>Pedir licença de {{ software.name }}</h2>
-
-    <label for="urgency">Urgência</label>
-    <select id="urgency" name="urgency" [(ngModel)]="urgency">
-      <option value="Low">Baixa</option>
-      <option value="Medium">Média</option>
-      <option value="High">Alta</option>
-    </select>
-
-    <label for="justification">Justificação</label>
-    <textarea id="justification" name="justification" [(ngModel)]="justification" maxlength="255" required></textarea>
-
-    <div class="actions">
-      <button type="submit" [disabled]="saving() || !justification.trim()">
-        {{ saving() ? 'A enviar...' : 'Enviar pedido' }}
-      </button>
-      <button type="button" class="secondary" (click)="selected.set(null)">Cancelar</button>
-    </div>
-  </form>
-}
 
 @if (software.error()) {
   <div class="message error">Não foi possível carregar o software.</div>
 } @else if (software.isLoading()) {
-  <p class="muted">A carregar...</p>
+  <app-skeleton />
 } @else {
-  <table>
-    <thead>
-      <tr><th>Nome</th><th>Versão</th><th>Categoria</th><th>Empresa</th><th></th></tr>
-    </thead>
-    <tbody>
-      @for (item of software.value(); track item.softwareId) {
+  <div class="table-wrap">
+    <table>
+      <thead>
         <tr>
-          <td>{{ item.name }}</td>
-          <td>{{ item.version ?? '—' }}</td>
-          <td>{{ item.category }}</td>
-          <td>{{ item.company }}</td>
-          <td><button class="secondary small" (click)="open(item)">Pedir licença</button></td>
+          <th sort="name" [table]="table">Nome</th>
+          <th sort="version" [table]="table">Versão</th>
+          <th sort="category" [table]="table">Categoria</th>
+          <th sort="company" [table]="table">Empresa</th>
+          <th><span class="sr-only">Ações</span></th>
         </tr>
-      } @empty {
-        <tr><td colspan="5" class="muted">Não há software registado.</td></tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (item of table.visible(); track item.softwareId) {
+          <tr>
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.version ?? '—' }}</td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.company }}</td>
+            <td><button class="small" (click)="open(item)">Pedir licença</button></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">
+              {{ table.query() ? 'Nenhum software corresponde à pesquisa.' : 'Ainda não há software no catálogo.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager [table]="table" />
+}
+
+@if (selected(); as software) {
+  <app-modal [title]="'Pedir licença de ' + software.name" (close)="selected.set(null)">
+    <form (ngSubmit)="submitRequest()">
+      <label for="urgency">Urgência</label>
+      <select id="urgency" name="urgency" [(ngModel)]="urgency">
+        <option value="Low">Baixa</option>
+        <option value="Medium">Média</option>
+        <option value="High">Alta</option>
+      </select>
+
+      <label for="justification">Justificação</label>
+      <textarea
+        id="justification"
+        name="justification"
+        [(ngModel)]="justification"
+        maxlength="255"
+        placeholder="Para que precisa deste software?"
+        required
+      ></textarea>
+
+      <div class="actions end">
+        <button type="button" class="secondary" (click)="selected.set(null)">Cancelar</button>
+        <button type="submit" [disabled]="saving() || !justification.trim()">
+          {{ saving() ? 'A enviar...' : 'Enviar pedido' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (adding()) {
+  <app-modal title="Adicionar software ao catálogo" (close)="adding.set(false)">
+    <form (ngSubmit)="submitSoftware()">
+      <div class="grid">
+        <div>
+          <label for="name">Nome</label>
+          <input id="name" name="name" [(ngModel)]="newSoftware.name" maxlength="50" required />
+        </div>
+        <div>
+          <label for="version">Versão (opcional)</label>
+          <input id="version" name="version" [(ngModel)]="newSoftware.version" maxlength="10" />
+        </div>
+        <div>
+          <label for="category">Categoria</label>
+          <input id="category" name="category" [(ngModel)]="newSoftware.category" maxlength="20" required />
+        </div>
+        <div>
+          <label for="company">Empresa</label>
+          <input id="company" name="company" [(ngModel)]="newSoftware.company" maxlength="20" required />
+        </div>
+      </div>
+      <div class="actions end">
+        <button type="button" class="secondary" (click)="adding.set(false)">Cancelar</button>
+        <button
+          type="submit"
+          [disabled]="saving() || !newSoftware.name.trim() || !newSoftware.category.trim() || !newSoftware.company.trim()"
+        >
+          Adicionar
+        </button>
+      </div>
+    </form>
+  </app-modal>
 }

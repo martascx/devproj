@@ -9,7 +9,8 @@ export const routes: Routes = [
     component: Shell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'software' },
+      { path: '', pathMatch: 'full', redirectTo: 'home' },
+      { path: 'home', loadComponent: () => import('./pages/home/home').then((m) => m.Home) },
       {
         path: 'software',
         loadComponent: () => import('./pages/software/software').then((m) => m.SoftwarePage),

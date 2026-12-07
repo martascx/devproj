@@ -4,6 +4,7 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { Activity, roleLabels } from '../../core/models';
+import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 export const actionLabels: Record<string, string> = {
   Create: 'Criou',
@@ -24,7 +25,7 @@ export const entityLabels: Record<string, string> = {
 
 @Component({
   selector: 'app-activity',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, Pager, Search, Skeleton, SortHeader],
   templateUrl: './activity.html',
 })
 export class ActivityPage {
@@ -37,5 +38,10 @@ export class ActivityPage {
   protected readonly activity = httpResource<Activity[]>(
     () => `${environment.apiUrl}/admin/activity${this.entity() ? `?entity=${this.entity()}` : ''}`,
     { defaultValue: [] },
+  );
+  protected readonly table = tableState(
+    () => this.activity.value(),
+    (a) => `${a.employeeName} ${a.details}`,
+    { sort: 'registryDate', desc: true, pageSize: 15 },
   );
 }

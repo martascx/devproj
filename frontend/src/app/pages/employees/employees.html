@@ -1,28 +1,54 @@
-<h1>Utilizadores</h1>
+<header class="page-header">
+  <div>
+    <h1>Utilizadores</h1>
+    <p class="muted">Todas as pessoas com acesso ao Key Controller.</p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <app-search [table]="table" placeholder="Pesquisar por nome, email ou departamento" />
+  <select aria-label="Papel" [ngModel]="role()" (ngModelChange)="role.set($event)">
+    <option value="">Todos os papéis</option>
+    @for (r of roles; track r[0]) {
+      <option [value]="r[0]">{{ r[1] }}</option>
+    }
+  </select>
+</div>
 
 @if (employees.error()) {
   <div class="message error">Não foi possível carregar os utilizadores.</div>
 } @else if (employees.isLoading()) {
-  <p class="muted">A carregar...</p>
+  <app-skeleton />
 } @else {
-  <table>
-    <thead>
-      <tr><th>Nome</th><th>Email</th><th>Papel</th><th>Departamento</th><th>Estado</th></tr>
-    </thead>
-    <tbody>
-      @for (e of employees.value(); track e.employeeId) {
+  <div class="table-wrap">
+    <table>
+      <thead>
         <tr>
-          <td>{{ e.name }}</td>
-          <td>{{ e.email }}</td>
-          <td>{{ roleLabels[e.role] }}</td>
-          <td>{{ e.department }}</td>
-          <td>
-            <span class="badge" [class.success]="e.isActive" [class.danger]="!e.isActive">
-              {{ e.isActive ? 'Ativo' : 'Inativo' }}
-            </span>
-          </td>
+          <th sort="name" [table]="table">Nome</th>
+          <th sort="email" [table]="table">Email</th>
+          <th sort="role" [table]="table">Papel</th>
+          <th sort="department" [table]="table">Departamento</th>
+          <th sort="isActive" [table]="table">Estado</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (e of table.visible(); track e.employeeId) {
+          <tr>
+            <td><strong>{{ e.name }}</strong></td>
+            <td>{{ e.email }}</td>
+            <td>{{ roleLabels[e.role] }}</td>
+            <td>{{ e.department }}</td>
+            <td>
+              <span class="badge" [class.success]="e.isActive" [class.danger]="!e.isActive">
+                {{ e.isActive ? 'Ativo' : 'Inativo' }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="empty">Nenhum utilizador corresponde aos filtros.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager [table]="table" />
 }

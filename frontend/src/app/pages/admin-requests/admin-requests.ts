@@ -8,16 +8,20 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { RequestItem } from '../../core/models';
 import { StatusBadge, UrgencyBadge } from '../../shared/badges';
+import { Modal } from '../../shared/modal';
+import { NotifyService } from '../../shared/notify';
+import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 type Decision = 'approve' | 'reject';
 
 @Component({
   selector: 'app-admin-requests',
-  imports: [DatePipe, FormsModule, StatusBadge, UrgencyBadge],
+  imports: [DatePipe, FormsModule, Modal, Pager, Search, Skeleton, SortHeader, StatusBadge, UrgencyBadge],
   templateUrl: './admin-requests.html',
 })
 export class AdminRequests {
   private readonly api = inject(ApiService);
+  private readonly notify = inject(NotifyService);
   protected readonly auth = inject(AuthService);
 
   protected readonly status = signal('Pending');
@@ -25,11 +29,14 @@ export class AdminRequests {
     () => `${environment.apiUrl}/requests${this.status() ? `?status=${encodeURIComponent(this.status())}` : ''}`,
     { defaultValue: [] },
   );
+  protected readonly table = tableState(
+    () => this.requests.value(),
+    (r) => `${r.requestId} ${r.employeeName} ${r.softwareName} ${r.userJustification}`,
+    { sort: 'creationDateTime', desc: true },
+  );
 
   protected readonly selected = signal<{ request: RequestItem; decision: Decision } | null>(null);
   protected readonly saving = signal(false);
-  protected readonly error = signal('');
-  protected readonly success = signal('');
   protected justification = '';
 
   // Só pedidos em aberto e que não são do próprio administrador
@@ -43,8 +50,6 @@ export class AdminRequests {
   open(request: RequestItem, decision: Decision) {
     this.selected.set({ request, decision });
     this.justification = '';
-    this.error.set('');
-    this.success.set('');
   }
 
   confirm() {
@@ -61,7 +66,7 @@ export class AdminRequests {
 
     call.subscribe({
       next: () => {
-        this.success.set(
+        this.notify.success(
           decision === 'approve'
             ? `Pedido n.º ${request.requestId} aprovado. Se havia stock, a licença foi atribuída.`
             : `Pedido n.º ${request.requestId} rejeitado.`,
@@ -71,7 +76,7 @@ export class AdminRequests {
         this.requests.reload();
       },
       error: (error: HttpErrorResponse) => {
-        this.error.set(apiError(error));
+        this.notify.error(apiError(error));
         this.saving.set(false);
       },
     });
