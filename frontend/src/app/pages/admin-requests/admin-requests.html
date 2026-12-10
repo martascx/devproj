@@ -15,6 +15,12 @@
     <option value="Rejected">Rejeitados</option>
     <option value="">Todos os estados</option>
   </select>
+  <select aria-label="Urgência" [ngModel]="urgency()" (ngModelChange)="urgency.set($event)">
+    <option value="">Todas as urgências</option>
+    <option value="High">Urgência alta</option>
+    <option value="Medium">Urgência média</option>
+    <option value="Low">Urgência baixa</option>
+  </select>
 </div>
 
 @if (requests.error()) {
@@ -29,7 +35,7 @@
           <th sort="requestId" [table]="table">N.º</th>
           <th sort="employeeName" [table]="table">Colaborador</th>
           <th sort="softwareName" [table]="table">Software</th>
-          <th sort="urgency" [table]="table">Urgência</th>
+          <th sort="urgencyRank" [table]="table">Urgência</th>
           <th sort="status" [table]="table">Estado</th>
           <th sort="creationDateTime" [table]="table">Criado</th>
           <th>Justificação</th>
@@ -38,7 +44,7 @@
       </thead>
       <tbody>
         @for (r of table.visible(); track r.requestId) {
-          <tr>
+          <tr [class.urgent]="isUrgent(r)">
             <td>{{ r.requestId }}</td>
             <td>{{ r.employeeName }}</td>
             <td>{{ r.softwareName }}</td>
@@ -53,7 +59,7 @@
                 </small>
               }
             </td>
-            <td>{{ r.userJustification }}</td>
+            <td>{{ r.userJustification ?? '—' }}</td>
             <td>
               @if (canDecide(r)) {
                 <div class="actions nowrap">
@@ -68,7 +74,7 @@
         } @empty {
           <tr>
             <td colspan="8" class="empty">
-              {{ table.query() ? 'Nenhum pedido corresponde à pesquisa.' : 'Não há pedidos neste estado.' }}
+              {{ table.query() || urgency() ? 'Nenhum pedido corresponde aos filtros.' : 'Não há pedidos neste estado.' }}
             </td>
           </tr>
         }
@@ -88,7 +94,11 @@
         <strong>{{ s.request.employeeName }}</strong> pediu <strong>{{ s.request.softwareName }}</strong>
         (<app-urgency [urgency]="s.request.urgency" />).
       </p>
-      <p class="muted">“{{ s.request.userJustification }}”</p>
+      @if (s.request.userJustification) {
+        <p class="muted">“{{ s.request.userJustification }}”</p>
+      } @else {
+        <p class="muted">Sem justificação.</p>
+      }
 
       <label for="justification">
         Resposta ao colaborador {{ s.decision === 'approve' ? '(opcional)' : '(obrigatória)' }}

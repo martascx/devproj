@@ -41,6 +41,11 @@ export class SoftwarePage {
   protected readonly addingForTeam = signal(false);
   protected newSoftware: NewSoftware = this.emptySoftware();
 
+  // Urgência alta exige justificação; nas outras é opcional
+  protected get justificationRequired() {
+    return this.urgency === 'High';
+  }
+
   open(software: Software) {
     this.selected.set(software);
     this.urgency = 'Medium';
@@ -58,7 +63,7 @@ export class SoftwarePage {
 
     this.saving.set(true);
     this.api
-      .createRequest({ softwareId: software.softwareId, urgency: this.urgency, justification: this.justification.trim() })
+      .createRequest({ softwareId: software.softwareId, urgency: this.urgency, justification: this.justification.trim() || null })
       .subscribe({
         next: ({ id }) => this.done(`Pedido n.º ${id} de ${software.name} enviado. Acompanhe-o em "Os meus pedidos".`),
         error: (error: HttpErrorResponse) => this.failed(error),

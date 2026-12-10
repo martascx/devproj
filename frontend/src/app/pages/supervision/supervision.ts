@@ -5,12 +5,13 @@ import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { isExpired, today } from '../../core/dates';
 import { Activity, AdminMetrics, LicenseStock } from '../../core/models';
+import { UrgencyBadge } from '../../shared/badges';
 import { Skeleton } from '../../shared/table';
 import { actionLabels, entityLabels } from '../activity/activity';
 
 @Component({
   selector: 'app-supervision',
-  imports: [DatePipe, DecimalPipe, RouterLink, Skeleton],
+  imports: [DatePipe, DecimalPipe, RouterLink, Skeleton, UrgencyBadge],
   templateUrl: './supervision.html',
   styleUrl: './supervision.css',
 })

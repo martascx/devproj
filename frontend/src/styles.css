@@ -135,6 +135,9 @@ button.with-icon { display: inline-flex; align-items: center; gap: 0.45rem; }
 .message.error { background: var(--danger-bg); color: var(--danger); }
 .message.success { background: var(--success-bg); color: var(--success); }
 .muted { color: var(--muted); }
+.hint { font-size: 0.85rem; margin: 0.4rem 0 0; }
+/* Pedido de urgência alta por decidir */
+tr.urgent td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
 .mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; word-break: break-all; }
 
 .badge {

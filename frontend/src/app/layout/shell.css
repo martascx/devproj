@@ -24,6 +24,7 @@ nav a { display: flex; align-items: center; gap: 0.7rem; color: var(--sidebar-te
 nav a:hover { background: var(--sidebar-hover); color: #fff; }
 nav a.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
 .label { flex: 1; }
+.count.urgent { background: var(--danger); color: #fff; }
 .count { min-width: 1.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--warning); color: #1f1530; font-size: 0.75rem; font-weight: 700; text-align: center; }
 .footer { margin: 1rem 0.5rem 0; font-size: 0.75rem; opacity: 0.5; }
 

@@ -57,7 +57,7 @@ export class Home {
   protected readonly recent = computed(() =>
     [...this.myRequests.value()].sort((a, b) => b.creationDateTime.localeCompare(a.creationDateTime)).slice(0, 5),
   );
-  protected readonly urgent = computed(() => this.counters.toDecide().filter((r) => r.urgency === 'High').length);
+  protected readonly urgent = this.counters.urgent;
 
   // Software com 2 ou menos licenças livres (somando os lotes ainda válidos)
   protected readonly lowStock = computed(() => {

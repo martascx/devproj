@@ -62,19 +62,25 @@
         <option value="High">Alta</option>
       </select>
 
-      <label for="justification">Justificação</label>
+      <label for="justification">Justificação {{ justificationRequired ? '(obrigatória)' : '(opcional)' }}</label>
       <textarea
         id="justification"
         name="justification"
         [(ngModel)]="justification"
         maxlength="255"
-        placeholder="Para que precisa deste software?"
-        required
+        [placeholder]="justificationRequired ? 'Explique porque é urgente' : 'Para que precisa deste software?'"
+        [required]="justificationRequired"
       ></textarea>
+      @if (justificationRequired) {
+        <p class="muted hint">
+          A equipa de administradores avalia se o pedido é mesmo urgente. Explique o prazo ou o impacto de não ter o
+          software.
+        </p>
+      }
 
       <div class="actions end">
         <button type="button" class="secondary" (click)="selected.set(null)">Cancelar</button>
-        <button type="submit" [disabled]="saving() || !justification.trim()">
+        <button type="submit" [disabled]="saving() || (justificationRequired && !justification.trim())">
           {{ saving() ? 'A enviar...' : 'Enviar pedido' }}
         </button>
       </div>

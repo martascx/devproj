@@ -45,7 +45,7 @@
             <td><app-status [status]="r.status" /></td>
             <td class="nowrap">{{ r.creationDateTime | date: 'dd/MM/yyyy' }}</td>
             <td class="nowrap">{{ (r.conclusionDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
-            <td>{{ r.userJustification }}</td>
+            <td>{{ r.userJustification ?? '—' }}</td>
             <td>{{ r.adminJustification ?? '—' }}</td>
           </tr>
         } @empty {

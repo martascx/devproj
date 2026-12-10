@@ -31,6 +31,11 @@ public class RequestService(AppDbContext db, IConfiguration config)
         if (software is null)
             return ServiceResult.NotFound("Software não encontrado.");
 
+        // A justificação é opcional, exceto na urgência alta (a equipa avalia se é mesmo urgente)
+        var justification = string.IsNullOrWhiteSpace(dto.Justification) ? null : dto.Justification.Trim();
+        if (dto.Urgency == "High" && justification is null)
+            return ServiceResult.BadRequest("Os pedidos de urgência alta exigem uma justificação.");
+
         await using var transaction = await db.Database.BeginTransactionAsync();
 
         var request = new Request
@@ -39,7 +44,7 @@ public class RequestService(AppDbContext db, IConfiguration config)
             SoftwareId = software.SoftwareId,
             Urgency = dto.Urgency,
             Status = Pending,
-            UserJustification = dto.Justification
+            UserJustification = justification
         };
         db.Requests.Add(request);
         await db.SaveChangesAsync();

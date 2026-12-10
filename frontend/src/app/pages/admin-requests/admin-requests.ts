@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
@@ -16,6 +16,10 @@ import { NotifyService } from '../../shared/notify';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 type Decision = 'approve' | 'reject';
+
+// Alta primeiro; serve para ordenar a coluna da urgência
+const urgencyRank: Record<string, number> = { High: 0, Medium: 1, Low: 2 };
+type Row = RequestItem & { urgencyRank: number };
 
 @Component({
   selector: 'app-admin-requests',
@@ -33,10 +37,18 @@ export class AdminRequests {
     () => `${environment.apiUrl}/requests${this.status() ? `?status=${encodeURIComponent(this.status())}` : ''}`,
     { defaultValue: [] },
   );
+  protected readonly urgency = signal('');
+  private readonly rows = computed<Row[]>(() =>
+    this.requests
+      .value()
+      .filter((r) => !this.urgency() || r.urgency === this.urgency())
+      .map((r) => ({ ...r, urgencyRank: urgencyRank[r.urgency] ?? 3 })),
+  );
+  // Por omissão: urgência alta primeiro e, dentro de cada nível, os pedidos mais antigos
   protected readonly table = tableState(
-    () => this.requests.value(),
-    (r) => `${r.requestId} ${r.employeeName} ${r.softwareName} ${r.userJustification}`,
-    { sort: 'creationDateTime', desc: true },
+    () => this.rows(),
+    (r) => `${r.requestId} ${r.employeeName} ${r.softwareName} ${r.userJustification ?? ''}`,
+    { sort: 'urgencyRank', thenBy: 'creationDateTime' },
   );
 
   protected readonly selected = signal<{ request: RequestItem; decision: Decision } | null>(null);
@@ -47,6 +59,11 @@ export class AdminRequests {
   waitingDays(request: RequestItem) {
     if (request.status !== 'Pending' && request.status !== 'Approved - Awaiting License') return null;
     return Math.floor((Date.now() - new Date(request.creationDateTime).getTime()) / (24 * 60 * 60 * 1000));
+  }
+
+  // Pedido de urgência alta ainda por decidir (destacado na tabela)
+  isUrgent(request: RequestItem) {
+    return request.urgency === 'High' && this.waitingDays(request) !== null;
   }
 
   // Só pedidos em aberto e que não são do próprio administrador

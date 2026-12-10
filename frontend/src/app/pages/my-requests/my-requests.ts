@@ -23,7 +23,7 @@ export class MyRequests {
   );
   protected readonly table = tableState(
     () => this.filtered(),
-    (r) => `${r.requestId} ${r.softwareName} ${r.userJustification} ${r.adminJustification ?? ''}`,
+    (r) => `${r.requestId} ${r.softwareName} ${r.userJustification ?? ''} ${r.adminJustification ?? ''}`,
     { sort: 'creationDateTime', desc: true },
   );
 }
