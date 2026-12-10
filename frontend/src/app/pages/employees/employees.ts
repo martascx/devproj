@@ -1,18 +1,26 @@
-import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
+import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
+import { apiError } from '../../core/api-error';
+import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { Employee, roleLabels } from '../../core/models';
 import { exportCsv } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
+import { Modal } from '../../shared/modal';
+import { NotifyService } from '../../shared/notify';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
 
 @Component({
   selector: 'app-employees',
-  imports: [FormsModule, Icon, Pager, Search, Skeleton, SortHeader],
+  imports: [FormsModule, Icon, Modal, Pager, Search, Skeleton, SortHeader],
   templateUrl: './employees.html',
 })
 export class Employees {
+  private readonly api = inject(ApiService);
+  private readonly notify = inject(NotifyService);
+  protected readonly auth = inject(AuthService);
   protected readonly roleLabels = roleLabels;
   protected readonly roles = Object.entries(roleLabels);
   protected readonly role = signal('');
@@ -27,6 +35,30 @@ export class Employees {
     (e) => `${e.name} ${e.email} ${e.department}`,
     { sort: 'name' },
   );
+
+  protected readonly target = signal<Employee | null>(null);
+  protected readonly saving = signal(false);
+
+  // Desativa ou reativa o colaborador escolhido (a API revoga licenças e rejeita pedidos em aberto)
+  toggle() {
+    const employee = this.target();
+    if (!employee) return;
+
+    const activate = !employee.isActive;
+    this.saving.set(true);
+    this.api.setEmployeeActive(employee.employeeId, activate).subscribe({
+      next: () => {
+        this.notify.success(`${employee.name} ${activate ? 'reativado' : 'desativado'}.`);
+        this.target.set(null);
+        this.saving.set(false);
+        this.employees.reload();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.notify.error(apiError(error));
+        this.saving.set(false);
+      },
+    });
+  }
 
   export() {
     exportCsv('utilizadores', this.table.all(), [

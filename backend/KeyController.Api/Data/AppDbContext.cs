@@ -158,7 +158,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.SoftwareId).HasColumnName("SoftwareID");
             entity.Property(e => e.Category).HasMaxLength(20);
-            entity.Property(e => e.Company).HasMaxLength(20);
+            entity.Property(e => e.Company).HasMaxLength(40);
             entity.Property(e => e.Name).HasMaxLength(50);
             entity.Property(e => e.Version).HasMaxLength(10);
         });

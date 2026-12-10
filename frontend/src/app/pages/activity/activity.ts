@@ -15,6 +15,8 @@ export const actionLabels: Record<string, string> = {
   Assign: 'Atribuiu',
   Revoke: 'Revogou',
   View: 'Consultou',
+  Deactivate: 'Desativou',
+  Activate: 'Reativou',
 };
 
 export const entityLabels: Record<string, string> = {

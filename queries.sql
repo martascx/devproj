@@ -25,7 +25,7 @@ CREATE TABLE Software(
 	Name nvarchar(50) not null,
 	Version nvarchar(10),
 	Category nvarchar(20) not null,
-	Company nvarchar(20) not null
+	Company nvarchar(40) not null
 );
 
 CREATE TABLE Request(

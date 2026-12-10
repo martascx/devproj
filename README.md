@@ -134,6 +134,8 @@ Login em `POST /api/auth/login` com `{ "email": "...", "password": "..." }`. A r
 | `PUT /api/licenses/assigned/{id}/revoke` | administrador | revoga uma licença atribuída |
 | `GET /api/admin/metrics` | chefe | indicadores (pedidos, tempo médio, stock) |
 | `GET /api/admin/employees` | chefe | utilizadores |
+| `PUT /api/admin/employees/{id}/deactivate` | chefe | desativa o colaborador (revoga licenças e rejeita pedidos em aberto) |
+| `PUT /api/admin/employees/{id}/activate` | chefe | reativa o colaborador |
 | `GET /api/admin/activity?entity=` | chefe | registo de atividades, mais recentes primeiro |
 
 O browser só pode chamar a API a partir de `http://localhost:4200` (Angular) e `http://localhost:8080` (Docker). No Docker, a chave JWT passa-se na variável `Jwt__Key`.

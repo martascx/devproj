@@ -30,6 +30,7 @@
           <th sort="role" [table]="table">Papel</th>
           <th sort="department" [table]="table">Departamento</th>
           <th sort="isActive" [table]="table">Estado</th>
+          <th><span class="sr-only">Ações</span></th>
         </tr>
       </thead>
       <tbody>
@@ -44,12 +45,40 @@
                 {{ e.isActive ? 'Ativo' : 'Inativo' }}
               </span>
             </td>
+            <td>
+              @if (e.employeeId !== auth.employeeId()) {
+                <button class="small secondary" (click)="target.set(e)">{{ e.isActive ? 'Desativar' : 'Reativar' }}</button>
+              }
+            </td>
           </tr>
         } @empty {
-          <tr><td colspan="5" class="empty">Nenhum utilizador corresponde aos filtros.</td></tr>
+          <tr><td colspan="6" class="empty">Nenhum utilizador corresponde aos filtros.</td></tr>
         }
       </tbody>
     </table>
   </div>
   <app-pager [table]="table" />
+}
+
+@if (target(); as e) {
+  <app-modal [title]="e.isActive ? 'Desativar colaborador' : 'Reativar colaborador'" (close)="target.set(null)">
+    <form (ngSubmit)="toggle()">
+      @if (e.isActive) {
+        <p>Vai desativar <strong>{{ e.name }}</strong>.</p>
+        <p class="muted">
+          O colaborador deixa de poder iniciar sessão, as licenças ativas são revogadas (voltam ao stock) e os pedidos
+          em aberto são rejeitados.
+        </p>
+      } @else {
+        <p>Vai reativar <strong>{{ e.name }}</strong>.</p>
+        <p class="muted">O colaborador volta a poder iniciar sessão. As licenças revogadas não são restauradas.</p>
+      }
+      <div class="actions end">
+        <button type="button" class="secondary" (click)="target.set(null)">Cancelar</button>
+        <button type="submit" [class.danger]="e.isActive" [disabled]="saving()">
+          {{ e.isActive ? 'Desativar' : 'Reativar' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
 }

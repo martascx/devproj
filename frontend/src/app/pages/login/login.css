@@ -1,6 +1,53 @@
-:host { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 1rem; }
-form { width: 100%; max-width: 380px; }
+/* Fundo: gradientes roxos e uma grelha suave (as cores vêm das variáveis do tema) */
+:host {
+  display: block;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 40rem at 10% 0%, color-mix(in srgb, var(--primary) 32%, transparent), transparent 60%),
+    radial-gradient(50rem 40rem at 100% 100%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 60%),
+    var(--background);
+}
+:host::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.35;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+
+.theme { position: fixed; top: 1rem; right: 1rem; z-index: 1; }
+
+.layout {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5rem;
+  padding: 2rem;
+}
+
+.hero { max-width: 26rem; }
+.hero h2 { font-size: 2rem; line-height: 1.2; margin: 1.25rem 0; }
+.hero ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; color: var(--muted); }
+.hero li { padding-left: 1.4rem; position: relative; }
+.hero li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--primary); }
+.logo { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; background: var(--primary); color: #fff; font-size: 1.3rem; font-weight: 700; }
+
+form { width: 100%; max-width: 400px; padding: 0; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+/* O logo tem texto escuro, por isso fica sempre sobre fundo branco */
+.brand { background: #fff; display: grid; place-items: center; padding: 1.25rem 1rem; border-bottom: 3px solid var(--primary); }
+.brand img { height: auto; max-width: 100%; }
+.body { padding: 1.75rem; }
 button { width: 100%; }
-.theme { position: fixed; top: 1rem; right: 1rem; }
-h1 { display: flex; align-items: center; gap: 0.6rem; }
-.logo { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 8px; background: var(--primary); color: #fff; font-size: 1.1rem; }
+
+@media (max-width: 900px) {
+  .hero { display: none; }
+}

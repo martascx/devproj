@@ -10,6 +10,47 @@
 } @else if (loading()) {
   <app-skeleton />
 } @else if (metrics.value(); as m) {
+  <h2>Previsão de expiração</h2>
+  <div class="stats">
+    @for (w of forecast().windows; track w.limit) {
+      <div class="card stat">
+        <span>Expiram em {{ w.limit }} dias</span>
+        <strong>{{ w.licenses }}</strong>
+        <small>licenças em uso · {{ w.lots }} {{ w.lots === 1 ? 'lote' : 'lotes' }}</small>
+      </div>
+    }
+    <div class="card stat">
+      <span>Lotes a renovar</span>
+      <strong>{{ forecast().toRenew }}</strong>
+      <small>sem stock de substituição</small>
+    </div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead>
+      <tr><th>Software</th><th>Lote</th><th>Expira em</th><th>Em uso</th><th>Stock de substituição</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      @for (r of forecast().rows; track r.licenseId) {
+        <tr>
+          <td>{{ r.softwareName }}</td>
+          <td>#{{ r.licenseId }}</td>
+          <td class="nowrap">{{ r.expirationDate | date: 'dd/MM/yyyy' }} ({{ r.days }} {{ r.days === 1 ? 'dia' : 'dias' }})</td>
+          <td>{{ r.inUse }}</td>
+          <td>{{ r.cover }}</td>
+          <td>
+            @if (r.renew) {
+              <a class="badge danger" routerLink="/stock">Renovar</a>
+            } @else {
+              <span class="badge success">Coberto</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="empty">Nenhum lote expira nos próximos 90 dias.</td></tr>
+      }
+    </tbody>
+  </table></div>
+
   <h2>Decisões por administrador</h2>
   <div class="table-wrap"><table>
     <thead>

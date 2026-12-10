@@ -1,19 +1,36 @@
 <div class="theme"><app-theme-toggle /></div>
-<form class="card" (ngSubmit)="submit()">
-  <h1><span class="logo" aria-hidden="true">N</span> Nactive</h1>
-  <p class="muted">Inicie sessão com o seu email da empresa.</p>
 
-  @if (error()) {
-    <div class="message error">{{ error() }}</div>
-  }
+<main class="layout">
+  <section class="hero" aria-hidden="true">
+    <span class="logo">N</span>
+    <h2>Licenças de software,<br />sem burocracia.</h2>
+    <ul>
+      <li>Peça o software de que precisa e acompanhe o estado do pedido.</li>
+      <li>Consulte as suas licenças e chaves num só lugar.</li>
+      <li>Gestão de stock e supervisão da equipa em tempo real.</li>
+    </ul>
+  </section>
 
-  <label for="email">Email</label>
-  <input id="email" name="email" type="email" [(ngModel)]="email" required autocomplete="username" />
+  <form class="card" (ngSubmit)="submit()">
+    <div class="brand"><img src="natixis-logo.png" alt="Natixis" width="230" /></div>
 
-  <label for="password">Password</label>
-  <input id="password" name="password" type="password" [(ngModel)]="password" required autocomplete="current-password" />
+    <div class="body">
+      <h1>Nactive</h1>
+      <p class="muted">Inicie sessão com o seu email da empresa.</p>
 
-  <button type="submit" [disabled]="loading() || !email || !password">
-    {{ loading() ? 'A entrar...' : 'Entrar' }}
-  </button>
-</form>
+      @if (error()) {
+        <div class="message error">{{ error() }}</div>
+      }
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" [(ngModel)]="email" required autocomplete="username" />
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" [(ngModel)]="password" required autocomplete="current-password" />
+
+      <button type="submit" [disabled]="loading() || !email || !password">
+        {{ loading() ? 'A entrar...' : 'Entrar' }}
+      </button>
+    </div>
+  </form>
+</main>

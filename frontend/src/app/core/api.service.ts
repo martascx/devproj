@@ -25,6 +25,10 @@ export class ApiService {
     return this.http.put<{ id: number }>(`${this.url}/licenses/assigned/${id}/revoke`, {});
   }
 
+  setEmployeeActive(id: number, active: boolean) {
+    return this.http.put<{ id: number }>(`${this.url}/admin/employees/${id}/${active ? 'activate' : 'deactivate'}`, {});
+  }
+
   createSoftware(software: NewSoftware) {
     return this.http.post<Software>(`${this.url}/software`, software);
   }

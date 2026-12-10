@@ -1,5 +1,6 @@
 using KeyController.Api.Data;
 using KeyController.Api.DTOs;
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace KeyController.Api.Services;
@@ -13,6 +14,61 @@ public class AdminService(AppDbContext db)
             .Select(e => new EmployeeDto(
                 e.EmployeeId, e.Name, e.Email, e.Role, e.Department, e.IsActive))
             .ToListAsync();
+
+    // Desativar revoga as licenças ativas (o stock volta ao lote) e rejeita os pedidos em aberto
+    public async Task<ServiceResult> SetEmployeeActiveAsync(int employeeId, bool active, int actorId)
+    {
+        if (employeeId == actorId)
+            return ServiceResult.Forbidden("Não pode alterar o estado da sua própria conta.");
+
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+        var employee = await db.Employees.FindAsync(employeeId);
+        if (employee is null)
+            return ServiceResult.NotFound("Colaborador não encontrado.");
+        if (employee.IsActive == active)
+            return ServiceResult.Conflict(active ? "O colaborador já está ativo." : "O colaborador já está inativo.");
+
+        employee.IsActive = active;
+
+        if (active)
+        {
+            db.Log(actorId, "Activate", "Employee", $"Reativou {employee.Name}.");
+        }
+        else
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var licenses = await db.EmployeeLicenses
+                .Include(l => l.License)
+                .Where(l => l.EmployeeId == employeeId && l.IsActive)
+                .ToListAsync();
+            foreach (var l in licenses)
+            {
+                l.IsActive = false;
+                l.Email = null;
+                l.RevokeDate = today;
+                l.License.Stock = Math.Min(l.License.Stock + 1, l.License.Quantity);
+            }
+
+            var open = await db.Requests
+                .Where(r => r.EmployeeId == employeeId && (r.Status == "Pending" || r.Status == "Approved - Awaiting License"))
+                .ToListAsync();
+            foreach (var r in open)
+            {
+                r.Status = "Rejected";
+                r.AdminId = actorId;
+                r.AdminJustification = "Colaborador desativado.";
+                r.ConclusionDate = DateTime.UtcNow;
+            }
+
+            db.Log(actorId, "Deactivate", "Employee",
+                $"Desativou {employee.Name}: {licenses.Count} licenças revogadas e {open.Count} pedidos rejeitados.");
+        }
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return ServiceResult.Ok(employeeId);
+    }
 
     public Task<List<ActivityLogDto>> GetActivityAsync(string? entity = null) =>
         db.ActivityRegistries

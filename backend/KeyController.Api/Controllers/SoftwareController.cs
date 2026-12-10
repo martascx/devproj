@@ -53,4 +53,4 @@ public record CreateSoftwareDto(
     [Required, StringLength(50)] string Name,
     [StringLength(10)] string? Version,
     [Required, StringLength(20)] string Category,
-    [Required, StringLength(20)] string Company);
+    [Required, StringLength(40)] string Company);
