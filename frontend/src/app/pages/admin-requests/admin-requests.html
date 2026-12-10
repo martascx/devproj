@@ -1,26 +1,25 @@
 <header class="page-header">
   <div>
     <h1>Pedidos</h1>
-    <p class="muted">Aprove ou rejeite os pedidos de licença da equipa. Não pode decidir os seus próprios pedidos.</p>
+    <p class="muted">Avalie e decida os pedidos de licença da equipa. Não pode decidir os seus próprios pedidos.</p>
   </div>
-    <button type="button" class="secondary with-icon" (click)="export()"><app-icon name="download" /> Exportar CSV</button>
+  <button type="button" class="secondary with-icon" (click)="export()"><app-icon name="download" /> Exportar CSV</button>
 </header>
 
-<div class="toolbar">
-  <app-search [table]="table" placeholder="Pesquisar por n.º, colaborador ou software" />
-  <select aria-label="Estado" [ngModel]="status()" (ngModelChange)="status.set($event)">
-    <option value="Pending">Pendentes</option>
-    <option value="Approved - Awaiting License">À espera de licença</option>
-    <option value="Completed">Concluídos</option>
-    <option value="Rejected">Rejeitados</option>
-    <option value="">Todos os estados</option>
-  </select>
-  <select aria-label="Urgência" [ngModel]="urgency()" (ngModelChange)="urgency.set($event)">
-    <option value="">Todas as urgências</option>
-    <option value="High">Urgência alta</option>
-    <option value="Medium">Urgência média</option>
-    <option value="Low">Urgência baixa</option>
-  </select>
+<div class="tabs" role="tablist" aria-label="Estado dos pedidos">
+  @for (t of tabs(); track t.key) {
+    <button
+      type="button"
+      role="tab"
+      class="tab"
+      [class.active]="tab() === t.key"
+      [attr.aria-selected]="tab() === t.key"
+      (click)="setTab(t.key)"
+    >
+      {{ t.label }}
+      <span class="count" [class.alert]="t.alert && t.count">{{ t.count }}</span>
+    </button>
+  }
 </div>
 
 @if (requests.error()) {
@@ -28,93 +27,111 @@
 } @else if (requests.isLoading()) {
   <app-skeleton />
 } @else {
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th sort="requestId" [table]="table">N.º</th>
-          <th sort="employeeName" [table]="table">Colaborador</th>
-          <th sort="softwareName" [table]="table">Software</th>
-          <th sort="urgencyRank" [table]="table">Urgência</th>
-          <th sort="status" [table]="table">Estado</th>
-          <th sort="creationDateTime" [table]="table">Criado</th>
-          <th>Justificação</th>
-          <th><span class="sr-only">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (r of table.visible(); track r.requestId) {
-          <tr [class.urgent]="isUrgent(r)">
-            <td>{{ r.requestId }}</td>
-            <td>{{ r.employeeName }}</td>
-            <td>{{ r.softwareName }}</td>
-            <td><app-urgency [urgency]="r.urgency" /></td>
-            <td><app-status [status]="r.status" /></td>
-            <td class="nowrap">
-              {{ r.creationDateTime | date: 'dd/MM/yyyy' }}
-              @let days = waitingDays(r);
-              @if (days !== null) {
-                <small class="waiting" [class.late]="days > 7">
-                  {{ days === 0 ? 'hoje' : 'há ' + days + (days === 1 ? ' dia' : ' dias') }}
-                </small>
-              }
-            </td>
-            <td>{{ r.userJustification ?? '—' }}</td>
-            <td>
-              @if (canDecide(r)) {
-                <div class="actions nowrap">
-                  <button class="small" (click)="open(r, 'approve')">Aprovar</button>
-                  <button class="small secondary" (click)="open(r, 'reject')">Rejeitar</button>
-                </div>
-              } @else if (r.employeeId === auth.employeeId()) {
-                <span class="muted nowrap">Pedido próprio</span>
-              }
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="8" class="empty">
-              {{ table.query() || urgency() ? 'Nenhum pedido corresponde aos filtros.' : 'Não há pedidos neste estado.' }}
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-  <app-pager [table]="table" />
-}
-
-@if (selected(); as s) {
-  <app-modal
-    [title]="(s.decision === 'approve' ? 'Aprovar' : 'Rejeitar') + ' o pedido n.º ' + s.request.requestId"
-    (close)="selected.set(null)"
-  >
-    <form (ngSubmit)="confirm()">
-      <p>
-        <strong>{{ s.request.employeeName }}</strong> pediu <strong>{{ s.request.softwareName }}</strong>
-        (<app-urgency [urgency]="s.request.urgency" />).
-      </p>
-      @if (s.request.userJustification) {
-        <p class="muted">“{{ s.request.userJustification }}”</p>
-      } @else {
-        <p class="muted">Sem justificação.</p>
-      }
-
-      <label for="justification">
-        Resposta ao colaborador {{ s.decision === 'approve' ? '(opcional)' : '(obrigatória)' }}
-      </label>
-      <textarea id="justification" name="justification" [(ngModel)]="justification" maxlength="255"></textarea>
-
-      <div class="actions end">
-        <button type="button" class="secondary" (click)="selected.set(null)">Cancelar</button>
-        <button
-          type="submit"
-          [class.danger]="s.decision === 'reject'"
-          [disabled]="saving() || (s.decision === 'reject' && !justification.trim())"
-        >
-          {{ s.decision === 'approve' ? 'Aprovar pedido' : 'Rejeitar pedido' }}
-        </button>
+  <div class="split">
+    <section aria-label="Lista de pedidos">
+      <div class="toolbar">
+        <app-search [table]="table" placeholder="Pesquisar por n.º, colaborador ou software" />
       </div>
-    </form>
-  </app-modal>
+
+      <div class="list">
+        @for (r of table.visible(); track r.requestId) {
+          <button
+            type="button"
+            class="list-item"
+            [class.selected]="r.requestId === current()?.requestId"
+            [class.urgent]="isUrgent(r)"
+            (click)="select(r)"
+          >
+            <span class="line">
+              <strong>{{ r.softwareName }}</strong>
+              <app-urgency [urgency]="r.urgency" />
+            </span>
+            <span class="line">
+              <small>{{ r.employeeName }}</small>
+              <small [class.late]="(waitingDays(r) ?? 0) > 7">
+                {{ isUrgent(r) || waitingDays(r) !== null ? waiting(r) : (r.conclusionDate | date: 'dd/MM/yyyy') }}
+              </small>
+            </span>
+          </button>
+        } @empty {
+          <div class="empty-state card">
+            <span class="icon-circle"><app-icon name="check" /></span>
+            <strong>{{ table.query() ? 'Nenhum pedido corresponde à pesquisa.' : 'Tudo em dia' }}</strong>
+            @if (!table.query()) {
+              <span>Não há pedidos neste separador.</span>
+            }
+          </div>
+        }
+      </div>
+      <app-pager [table]="table" />
+    </section>
+
+    <aside class="card detail" aria-live="polite">
+      @if (current(); as r) {
+        <div class="detail-head">
+          <div>
+            <h2>{{ r.softwareName }}</h2>
+            <span class="muted">Pedido n.º {{ r.requestId }}</span>
+          </div>
+          <div class="actions">
+            <app-urgency [urgency]="r.urgency" />
+            <app-status [status]="r.status" />
+          </div>
+        </div>
+
+        <dl class="facts">
+          <div>
+            <dt>Colaborador</dt>
+            <dd class="person"><span class="chip-avatar" aria-hidden="true">{{ initials(r.employeeName) }}</span> {{ r.employeeName }}</dd>
+          </div>
+          <div>
+            <dt>Criado</dt>
+            <dd>
+              {{ r.creationDateTime | date: 'dd/MM/yyyy HH:mm' }}
+              @if (waitingDays(r) !== null) {
+                <small class="waiting" [class.late]="(waitingDays(r) ?? 0) > 7">{{ waiting(r) }}</small>
+              }
+            </dd>
+          </div>
+          @if (r.conclusionDate) {
+            <div>
+              <dt>Concluído</dt>
+              <dd>{{ r.conclusionDate | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+          }
+        </dl>
+
+        <h3>Justificação do colaborador</h3>
+        @if (r.userJustification) {
+          <blockquote>{{ r.userJustification }}</blockquote>
+        } @else {
+          <p class="muted">O colaborador não indicou justificação.</p>
+        }
+
+        @if (r.adminJustification) {
+          <h3>Resposta da equipa</h3>
+          <blockquote>{{ r.adminJustification }}</blockquote>
+        }
+
+        @if (canDecide(r)) {
+          <form class="decision" (ngSubmit)="decide('approve')">
+            <label for="response">Resposta ao colaborador</label>
+            <textarea id="response" name="response" [(ngModel)]="response" maxlength="255" placeholder="Opcional ao aprovar, obrigatória ao rejeitar"></textarea>
+            <div class="actions end">
+              <button type="button" class="secondary reject" [disabled]="saving() || !response.trim()" (click)="decide('reject')">Rejeitar</button>
+              <button type="submit" [disabled]="saving()">Aprovar pedido</button>
+            </div>
+          </form>
+        } @else if (r.employeeId === auth.employeeId() && r.status !== 'Completed' && r.status !== 'Rejected') {
+          <p class="muted own">Este pedido é seu, por isso outro administrador tem de o decidir.</p>
+        }
+      } @else {
+        <div class="empty-state">
+          <span class="icon-circle"><app-icon name="requests" /></span>
+          <strong>Nenhum pedido selecionado</strong>
+          <span>Escolha um pedido da lista para ver o detalhe.</span>
+        </div>
+      }
+    </aside>
+  </div>
 }

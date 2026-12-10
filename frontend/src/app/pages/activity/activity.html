@@ -25,26 +25,30 @@
     <table>
       <thead>
         <tr>
-          <th sort="registryDate" [table]="table">Data</th>
-          <th sort="employeeName" [table]="table">Utilizador</th>
-          <th sort="employeeRole" [table]="table">Papel</th>
           <th sort="action" [table]="table">Ação</th>
-          <th sort="entity" [table]="table">Sobre</th>
+          <th sort="employeeName" [table]="table">Utilizador</th>
           <th>Detalhes</th>
+          <th sort="registryDate" [table]="table">Data</th>
         </tr>
       </thead>
       <tbody>
         @for (a of table.visible(); track a.registryId) {
           <tr>
-            <td class="nowrap">{{ a.registryDate | date: 'dd/MM/yyyy HH:mm' }}</td>
-            <td>{{ a.employeeName }}</td>
-            <td>{{ roleLabels[a.employeeRole] ?? a.employeeRole }}</td>
-            <td>{{ actionLabels[a.action] ?? a.action }}</td>
-            <td>{{ entityLabels[a.entity] ?? a.entity }}</td>
+            <td>
+              <span class="act">
+                <span class="act-icon {{ visual(a.action).tone }}"><app-icon [name]="visual(a.action).icon" /></span>
+                <span>
+                  <strong>{{ actionLabels[a.action] ?? a.action }}</strong>
+                  <span class="sub">{{ entityLabels[a.entity] ?? a.entity }}</span>
+                </span>
+              </span>
+            </td>
+            <td>{{ a.employeeName }}<span class="sub">{{ roleLabels[a.employeeRole] ?? a.employeeRole }}</span></td>
             <td>{{ a.details }}</td>
+            <td class="nowrap">{{ a.registryDate | date: 'dd/MM/yyyy' }}<span class="sub">{{ a.registryDate | date: 'HH:mm' }}</span></td>
           </tr>
         } @empty {
-          <tr><td colspan="6" class="empty">Sem registos.</td></tr>
+          <tr><td colspan="4" class="empty">Sem registos.</td></tr>
         }
       </tbody>
     </table>

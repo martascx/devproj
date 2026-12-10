@@ -13,19 +13,35 @@
   </div>
 </header>
 
-<!-- Chefe de equipa: indicadores da equipa -->
+<!-- Itens que precisam de atenção (administrador e chefe) -->
+<ng-template #attentionCard>
+  <section class="card">
+    <div class="card-title"><h2>Atenção necessária</h2></div>
+    @for (a of attention(); track a.text) {
+      <a class="attn" [routerLink]="a.link">
+        <span class="attn-icon {{ a.tone }}"><app-icon [name]="a.icon" /></span>
+        <span class="attn-text"><strong>{{ a.count }}</strong> {{ a.text }}</span>
+        <app-icon name="chevron" class="go" />
+      </a>
+    } @empty {
+      <div class="empty-state">
+        <span class="icon-circle"><app-icon name="check" /></span>
+        <strong>Tudo em ordem</strong>
+        <span>Não há nada que precise da sua atenção.</span>
+      </div>
+    }
+  </section>
+</ng-template>
+
 @if (auth.isChief()) {
   @if (metrics.isLoading()) {
     <app-skeleton [rows]="4" />
   } @else if (metrics.value(); as m) {
     <section class="stats">
       <a class="card stat" routerLink="/chief/supervision">
-        <span>Total de pedidos</span>
-        <strong>{{ m.totalRequests }}</strong>
-      </a>
-      <a class="card stat" routerLink="/chief/supervision">
-        <span>Pendentes</span>
+        <span>Pedidos pendentes</span>
         <strong class="text-warning">{{ m.pendingRequests }}</strong>
+        <small>{{ m.totalRequests }} pedidos no total</small>
       </a>
       <a class="card stat" routerLink="/chief/supervision">
         <span>À espera de licença</span>
@@ -35,10 +51,12 @@
       <a class="card stat" routerLink="/stock">
         <span>Licenças ativas</span>
         <strong class="text-success">{{ m.totalActiveLicenses }}</strong>
+        <small>Em uso na equipa</small>
       </a>
       <a class="card stat" routerLink="/chief/supervision">
         <span>Tempo médio de resposta</span>
         <strong>{{ m.averageResolutionHours / 24 | number: '1.0-1' }} <small>dias</small></strong>
+        <small>Dos pedidos já decididos</small>
       </a>
     </section>
 
@@ -62,57 +80,48 @@
         </div>
       </section>
 
-      <section class="card">
-        <div class="card-title">
-          <h2>Ocupação do stock</h2>
-          <a routerLink="/stock">Gerir stock</a>
-        </div>
-        @for (s of stockChart(); track s.softwareName) {
-          <div class="bar-row">
-            <span class="bar-label">{{ s.softwareName }}</span>
-            <div class="bar" [attr.aria-label]="s.used + ' de ' + s.totalQuantity + ' em uso'">
-              <div [style.width.%]="s.percent" [class.full]="s.availableStock === 0"></div>
-            </div>
-            <span class="bar-value">{{ s.used }}/{{ s.totalQuantity }}</span>
-          </div>
-        } @empty {
-          <p class="muted">Ainda não há licenças em stock.</p>
-        }
-      </section>
+      <ng-container *ngTemplateOutlet="attentionCard" />
     </div>
+
+    <section class="card">
+      <div class="card-title">
+        <h2>Ocupação do stock</h2>
+        <a routerLink="/stock">Ver tudo</a>
+      </div>
+      @for (s of stockChart().slice(0, 6); track s.softwareName) {
+        <div class="bar-row">
+          <span class="bar-label">{{ s.softwareName }}</span>
+          <div class="bar" [attr.aria-label]="s.used + ' de ' + s.totalQuantity + ' em uso'">
+            <div [style.width.%]="s.percent" [class.full]="s.availableStock === 0"></div>
+          </div>
+          <span class="bar-value">{{ s.used }}/{{ s.totalQuantity }}</span>
+        </div>
+      } @empty {
+        <p class="muted">Ainda não há licenças em stock.</p>
+      }
+    </section>
   }
-}
-
-<!-- Administrador: o que há para tratar -->
-@if (auth.isAdministrator()) {
-  <h2>Para tratar</h2>
-  <section class="stats">
-    <a class="card stat" routerLink="/admin/requests">
-      <span>Pedidos por decidir</span>
-      <strong class="text-warning">{{ counters.toDecide().length }}</strong>
-      <small>{{ urgent() ? urgent() + ' com urgência alta' : 'Nenhum urgente' }}</small>
-    </a>
-    <a class="card stat" routerLink="/stock">
-      <span>Software com pouco stock</span>
-      <strong [class.text-danger]="lowStock().length">{{ lowStock().length }}</strong>
-      <small>2 ou menos licenças livres</small>
-    </a>
-  </section>
-}
-
-@if (auth.isAdmin() && lowStock().length) {
-  <div class="card alert">
-    <strong>Stock baixo:</strong>
-    @for (s of lowStock(); track s.name) {
-      <span class="badge" [class.danger]="s.stock === 0" [class.warning]="s.stock > 0">
-        {{ s.name }} · {{ s.stock === 0 ? 'esgotado' : s.stock + ' livres' }}
-      </span>
-    }
+} @else if (auth.isAdministrator()) {
+  <div class="charts single">
+    <ng-container *ngTemplateOutlet="attentionCard" />
   </div>
 }
 
 <!-- Todos: os próprios pedidos e licenças -->
-<h2>As minhas licenças e pedidos</h2>
+@if (auth.isAdmin()) {
+  <section class="card personal">
+    <div class="card-title">
+      <h2>As minhas licenças e pedidos</h2>
+      <a routerLink="/my-requests">Ver pedidos</a>
+    </div>
+    <div class="inline-stats">
+      <a routerLink="/my-requests"><strong class="text-warning">{{ openRequests() }}</strong><span>pedidos em curso</span></a>
+      <a routerLink="/my-licenses"><strong class="text-success">{{ myLicenses.value().length }}</strong><span>licenças ativas</span></a>
+      <a routerLink="/my-licenses"><strong [class.text-danger]="expiringSoon()">{{ expiringSoon() }}</strong><span>a expirar em 30 dias</span></a>
+    </div>
+  </section>
+} @else {
+  <h2>As minhas licenças e pedidos</h2>
 @if (myRequests.isLoading() || myLicenses.isLoading()) {
   <app-skeleton [rows]="3" />
 } @else {
@@ -148,6 +157,8 @@
       <p class="muted">Ainda não fez pedidos. <a routerLink="/software">Peça a primeira licença.</a></p>
     }
   </div>
+}
+
 }
 
 @if (addingSoftware()) {

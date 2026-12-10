@@ -1,140 +1,165 @@
 <header class="page-header">
   <div>
     <h1>Supervisão da equipa</h1>
-    <p class="muted">O trabalho de cada administrador, o stock por software e as últimas ações da equipa.</p>
+    <p class="muted">Como a equipa está a tratar os pedidos, o stock e as licenças a expirar.</p>
   </div>
 </header>
+
+<div class="tabs" role="tablist" aria-label="Secções">
+  @for (t of tabs; track t.key) {
+    <button type="button" role="tab" class="tab" [class.active]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)">
+      {{ t.label }}
+      @if (t.key === 'stock' && forecast().toRenew) {
+        <span class="count alert">{{ forecast().toRenew }}</span>
+      }
+    </button>
+  }
+</div>
 
 @if (failed()) {
   <div class="message error">Não foi possível carregar os dados.</div>
 } @else if (loading()) {
   <app-skeleton />
 } @else if (metrics.value(); as m) {
-  <h2>Previsão de expiração</h2>
-  <div class="stats">
-    @for (w of forecast().windows; track w.limit) {
-      <div class="card stat">
-        <span>Expiram em {{ w.limit }} dias</span>
-        <strong>{{ w.licenses }}</strong>
-        <small>licenças em uso · {{ w.lots }} {{ w.lots === 1 ? 'lote' : 'lotes' }}</small>
+  @switch (tab()) {
+    @case ('overview') {
+      <div class="two">
+        <section class="card">
+          <h2>Tempo médio de resposta por urgência</h2>
+          @for (u of urgencyBars(); track u.urgency) {
+            <div class="urg-row">
+              <app-urgency [urgency]="u.urgency" />
+              <div class="bar" [attr.aria-label]="u.hours + ' horas'"><div [style.width.%]="u.percent"></div></div>
+              <strong class="urg-value">{{ u.hours ? (u.hours | number: '1.0-1') + ' h' : '—' }}</strong>
+              <small class="muted urg-meta">{{ u.total }} pedidos · {{ u.pending }} pendentes</small>
+            </div>
+          } @empty {
+            <p class="muted">Ainda não há pedidos.</p>
+          }
+        </section>
+
+        <section class="card">
+          <h2>Pedidos criados por mês</h2>
+          <div class="columns" role="img" aria-label="Pedidos criados nos últimos seis meses">
+            @for (c of monthly(); track c.label) {
+              <div class="column">
+                <span class="column-value">{{ c.count }}</span>
+                <div class="column-bar"><div [style.height.%]="c.percent"></div></div>
+                <span class="column-label">{{ c.label }}</span>
+              </div>
+            }
+          </div>
+        </section>
       </div>
     }
-    <div class="card stat">
-      <span>Lotes a renovar</span>
-      <strong>{{ forecast().toRenew }}</strong>
-      <small>sem stock de substituição</small>
-    </div>
-  </div>
-  <div class="table-wrap"><table>
-    <thead>
-      <tr><th>Software</th><th>Lote</th><th>Expira em</th><th>Em uso</th><th>Stock de substituição</th><th>Estado</th></tr>
-    </thead>
-    <tbody>
-      @for (r of forecast().rows; track r.licenseId) {
-        <tr>
-          <td>{{ r.softwareName }}</td>
-          <td>#{{ r.licenseId }}</td>
-          <td class="nowrap">{{ r.expirationDate | date: 'dd/MM/yyyy' }} ({{ r.days }} {{ r.days === 1 ? 'dia' : 'dias' }})</td>
-          <td>{{ r.inUse }}</td>
-          <td>{{ r.cover }}</td>
-          <td>
-            @if (r.renew) {
-              <a class="badge danger" routerLink="/stock">Renovar</a>
-            } @else {
-              <span class="badge success">Coberto</span>
-            }
-          </td>
-        </tr>
-      } @empty {
-        <tr><td colspan="6" class="empty">Nenhum lote expira nos próximos 90 dias.</td></tr>
-      }
-    </tbody>
-  </table></div>
 
-  <h2>Pedidos por urgência</h2>
-  <div class="table-wrap"><table>
-    <thead>
-      <tr><th>Urgência</th><th>Pedidos</th><th>Pendentes</th><th>Tempo médio de resposta</th></tr>
-    </thead>
-    <tbody>
-      @for (u of m.requestsByUrgency; track u.urgency) {
-        <tr>
-          <td><app-urgency [urgency]="u.urgency" /></td>
-          <td>{{ u.total }}</td>
-          <td>{{ u.pending }}</td>
-          <td>{{ u.averageResolutionHours ? (u.averageResolutionHours | number: '1.0-1') + ' h' : '—' }}</td>
-        </tr>
-      } @empty {
-        <tr><td colspan="4" class="empty">Sem pedidos.</td></tr>
-      }
-    </tbody>
-  </table></div>
+    @case ('team') {
+      <h2>Decisões por administrador</h2>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th>Administrador</th><th>Aprovou</th><th>Rejeitou</th><th>Aprovação</th><th>Revogou</th></tr>
+        </thead>
+        <tbody>
+          @for (p of performance(); track p.name) {
+            <tr>
+              <td><strong>{{ p.name }}</strong></td>
+              <td>{{ p.approved }}</td>
+              <td>{{ p.rejected }}</td>
+              <td>{{ p.approvalRate === null ? '—' : (p.approvalRate | number: '1.0-0') + '%' }}</td>
+              <td>{{ p.revoked }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="empty">Sem decisões registadas.</td></tr>
+          }
+        </tbody>
+      </table></div>
 
-  <h2>Decisões por administrador</h2>
-  <div class="table-wrap"><table>
-    <thead>
-      <tr><th>Administrador</th><th>Aprovou</th><th>Rejeitou</th><th>Aprovação</th><th>Revogou</th></tr>
-    </thead>
-    <tbody>
-      @for (p of performance(); track p.name) {
-        <tr>
-          <td>{{ p.name }}</td>
-          <td>{{ p.approved }}</td>
-          <td>{{ p.rejected }}</td>
-          <td>{{ p.approvalRate === null ? '—' : (p.approvalRate | number: '1.0-0') + '%' }}</td>
-          <td>{{ p.revoked }}</td>
-        </tr>
-      } @empty {
-        <tr><td colspan="5" class="empty">Sem decisões registadas.</td></tr>
-      }
-    </tbody>
-  </table></div>
+      <h2 class="gap">Últimas ações dos administradores</h2>
+      <div class="card feed">
+        @for (a of adminActivity(); track a.registryId) {
+          <div class="feed-item">
+            <span class="feed-dot"></span>
+            <div>
+              {{ a.details }}
+              <span class="sub">{{ a.employeeName }} · {{ actionLabels[a.action] ?? a.action }} · {{ entityLabels[a.entity] ?? a.entity }}</span>
+            </div>
+            <small class="muted nowrap">{{ a.registryDate | date: 'dd/MM HH:mm' }}</small>
+          </div>
+        } @empty {
+          <p class="muted">Sem registos.</p>
+        }
+      </div>
+    }
 
-  <h2>Stock por software</h2>
-  <div class="table-wrap"><table>
-    <thead>
-      <tr><th>Software</th><th>Total</th><th>Disponíveis</th><th>Em uso</th><th>Ocupação</th></tr>
-    </thead>
-    <tbody>
-      @for (s of m.stockBySoftware; track s.softwareName) {
-        <tr>
-          <td>{{ s.softwareName }}</td>
-          <td>{{ s.totalQuantity }}</td>
-          <td>
-            <span class="badge" [class.success]="s.availableStock > 0" [class.danger]="s.availableStock === 0">
-              {{ s.availableStock }}
-            </span>
-          </td>
-          <td>{{ s.activeUsers }}</td>
-          <td>
-            @if (s.totalQuantity) {
-              <div class="bar"><div [style.width.%]="(1 - s.availableStock / s.totalQuantity) * 100"></div></div>
-            } @else {
-              <span class="muted">Sem licenças</span>
-            }
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table></div>
+    @case ('stock') {
+      <div class="stats">
+        @for (w of forecast().windows; track w.limit) {
+          <div class="card stat">
+            <span>Expiram em {{ w.limit }} dias</span>
+            <strong>{{ w.licenses }}</strong>
+            <small>licenças em uso · {{ w.lots }} {{ w.lots === 1 ? 'lote' : 'lotes' }}</small>
+          </div>
+        }
+        <div class="card stat">
+          <span>Lotes a renovar</span>
+          <strong [class.text-danger]="forecast().toRenew">{{ forecast().toRenew }}</strong>
+          <small>sem stock de substituição</small>
+        </div>
+      </div>
 
-  <h2>Atividade dos administradores</h2>
-  <div class="table-wrap"><table>
-    <thead>
-      <tr><th>Data</th><th>Administrador</th><th>Ação</th><th>Sobre</th><th>Detalhes</th></tr>
-    </thead>
-    <tbody>
-      @for (a of adminActivity(); track a.registryId) {
-        <tr>
-          <td>{{ a.registryDate | date: 'dd/MM/yyyy HH:mm' }}</td>
-          <td>{{ a.employeeName }}</td>
-          <td>{{ actionLabels[a.action] ?? a.action }}</td>
-          <td>{{ entityLabels[a.entity] ?? a.entity }}</td>
-          <td>{{ a.details }}</td>
-        </tr>
-      } @empty {
-        <tr><td colspan="5" class="muted">Sem registos.</td></tr>
-      }
-    </tbody>
-  </table></div>
+      <h2>Previsão de expiração</h2>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th>Software</th><th>Expira em</th><th>Em uso</th><th>Stock de substituição</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          @for (r of forecast().rows; track r.licenseId) {
+            <tr>
+              <td><strong>{{ r.softwareName }}</strong><span class="sub">Lote #{{ r.licenseId }}</span></td>
+              <td class="nowrap">{{ r.expirationDate | date: 'dd/MM/yyyy' }}<span class="sub">{{ r.days }} {{ r.days === 1 ? 'dia' : 'dias' }}</span></td>
+              <td>{{ r.inUse }}</td>
+              <td>{{ r.cover }}</td>
+              <td>
+                @if (r.renew) {
+                  <a class="badge danger" routerLink="/stock">Renovar</a>
+                } @else {
+                  <span class="badge success">Coberto</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="empty">Nenhum lote expira nos próximos 90 dias.</td></tr>
+          }
+        </tbody>
+      </table></div>
+
+      <h2 class="gap">Stock por software</h2>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th>Software</th><th>Total</th><th>Disponíveis</th><th>Em uso</th><th>Ocupação</th></tr>
+        </thead>
+        <tbody>
+          @for (s of m.stockBySoftware; track s.softwareName) {
+            <tr>
+              <td><strong>{{ s.softwareName }}</strong></td>
+              <td>{{ s.totalQuantity }}</td>
+              <td>
+                <span class="badge" [class.success]="s.availableStock > 2" [class.warning]="s.availableStock > 0 && s.availableStock <= 2" [class.danger]="s.availableStock === 0">
+                  {{ s.availableStock }}
+                </span>
+              </td>
+              <td>{{ s.activeUsers }}</td>
+              <td>
+                @if (s.totalQuantity) {
+                  <div class="bar"><div [style.width.%]="(1 - s.availableStock / s.totalQuantity) * 100"></div></div>
+                } @else {
+                  <span class="muted">Sem licenças</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+    }
+  }
 }

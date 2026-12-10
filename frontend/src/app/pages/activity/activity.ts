@@ -31,12 +31,28 @@ export const entityLabels: Record<string, string> = {
   selector: 'app-activity',
   imports: [DatePipe, FormsModule, Icon, Pager, Search, Skeleton, SortHeader],
   templateUrl: './activity.html',
+  styleUrl: './activity.css',
 })
 export class ActivityPage {
   protected readonly actionLabels = actionLabels;
   protected readonly entityLabels = entityLabels;
   protected readonly entities = Object.entries(entityLabels);
   protected readonly roleLabels = roleLabels;
+
+  // Ícone e cor de cada tipo de ação
+  protected visual(action: string) {
+    const map: Record<string, { icon: string; tone: string }> = {
+      Create: { icon: 'plus', tone: 'info' },
+      Approve: { icon: 'check', tone: 'success' },
+      Reject: { icon: 'x', tone: 'danger' },
+      Assign: { icon: 'assigned', tone: 'success' },
+      Revoke: { icon: 'ban', tone: 'danger' },
+      Deactivate: { icon: 'userx', tone: 'danger' },
+      Activate: { icon: 'usercheck', tone: 'success' },
+      View: { icon: 'eye', tone: '' },
+    };
+    return map[action] ?? { icon: 'activity', tone: '' };
+  }
 
   protected readonly entity = signal('');
   protected readonly activity = httpResource<Activity[]>(

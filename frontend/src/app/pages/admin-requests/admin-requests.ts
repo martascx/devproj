@@ -6,25 +6,28 @@ import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { CountersService } from '../../core/counters.service';
 import { RequestItem } from '../../core/models';
 import { StatusBadge, UrgencyBadge, statusLabels, urgencyLabels } from '../../shared/badges';
-import { CountersService } from '../../core/counters.service';
 import { exportCsv, ptDate } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
-import { Modal } from '../../shared/modal';
 import { NotifyService } from '../../shared/notify';
-import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
+import { Pager, Search, Skeleton, tableState } from '../../shared/table';
 
 type Decision = 'approve' | 'reject';
+type Tab = 'urgent' | 'pending' | 'awaiting' | 'history';
 
-// Alta primeiro; serve para ordenar a coluna da urgência
 const urgencyRank: Record<string, number> = { High: 0, Medium: 1, Low: 2 };
-type Row = RequestItem & { urgencyRank: number };
+const isOpen = (r: RequestItem) => r.status === 'Pending' || r.status === 'Approved - Awaiting License';
+const time = (date: string) => new Date(date).getTime();
+// Pedido com a ordem em que aparece na lista: em aberto por urgência e antiguidade; histórico do mais recente para o mais antigo
+type Row = RequestItem & { order: number };
 
 @Component({
   selector: 'app-admin-requests',
-  imports: [DatePipe, FormsModule, Icon, Modal, Pager, Search, Skeleton, SortHeader, StatusBadge, UrgencyBadge],
+  imports: [DatePipe, FormsModule, Icon, Pager, Search, Skeleton, StatusBadge, UrgencyBadge],
   templateUrl: './admin-requests.html',
+  styleUrl: './admin-requests.css',
 })
 export class AdminRequests {
   private readonly api = inject(ApiService);
@@ -32,46 +35,95 @@ export class AdminRequests {
   private readonly counters = inject(CountersService);
   protected readonly auth = inject(AuthService);
 
-  protected readonly status = signal('Pending');
-  protected readonly requests = httpResource<RequestItem[]>(
-    () => `${environment.apiUrl}/requests${this.status() ? `?status=${encodeURIComponent(this.status())}` : ''}`,
-    { defaultValue: [] },
-  );
-  protected readonly urgency = signal('');
-  private readonly rows = computed<Row[]>(() =>
-    this.requests
+  protected readonly requests = httpResource<RequestItem[]>(() => `${environment.apiUrl}/requests`, {
+    defaultValue: [],
+  });
+
+  protected readonly tab = signal<Tab>('pending');
+  protected readonly tabs = computed(() => {
+    const all = this.requests.value();
+    const count = (test: (r: RequestItem) => boolean) => all.filter(test).length;
+    return [
+      { key: 'urgent' as Tab, label: 'Urgentes', count: count((r) => isOpen(r) && r.urgency === 'High'), alert: true },
+      { key: 'pending' as Tab, label: 'Pendentes', count: count((r) => r.status === 'Pending'), alert: false },
+      { key: 'awaiting' as Tab, label: 'À espera de licença', count: count((r) => r.status === 'Approved - Awaiting License'), alert: false },
+      { key: 'history' as Tab, label: 'Histórico', count: count((r) => !isOpen(r)), alert: false },
+    ];
+  });
+
+  private readonly rows = computed<Row[]>(() => {
+    const tests: Record<Tab, (r: RequestItem) => boolean> = {
+      urgent: (r) => isOpen(r) && r.urgency === 'High',
+      pending: (r) => r.status === 'Pending',
+      awaiting: (r) => r.status === 'Approved - Awaiting License',
+      history: (r) => !isOpen(r),
+    };
+    return this.requests
       .value()
-      .filter((r) => !this.urgency() || r.urgency === this.urgency())
-      .map((r) => ({ ...r, urgencyRank: urgencyRank[r.urgency] ?? 3 })),
-  );
-  // Por omissão: urgência alta primeiro e, dentro de cada nível, os pedidos mais antigos
+      .filter(tests[this.tab()])
+      .map((r) => ({
+        ...r,
+        order: isOpen(r)
+          ? (urgencyRank[r.urgency] ?? 3) * 1e13 + time(r.creationDateTime)
+          : -time(r.conclusionDate ?? r.creationDateTime),
+      }));
+  });
   protected readonly table = tableState(
     () => this.rows(),
     (r) => `${r.requestId} ${r.employeeName} ${r.softwareName} ${r.userJustification ?? ''}`,
-    { sort: 'urgencyRank', thenBy: 'creationDateTime' },
+    { sort: 'order', pageSize: 8 },
   );
 
-  protected readonly selected = signal<{ request: RequestItem; decision: Decision } | null>(null);
+  // Pedido aberto no painel da direita (o primeiro da lista, se nenhum foi escolhido)
+  private readonly selectedId = signal<number | null>(null);
+  protected readonly current = computed(() => {
+    const list = this.table.all();
+    return list.find((r) => r.requestId === this.selectedId()) ?? list[0] ?? null;
+  });
   protected readonly saving = signal(false);
-  protected justification = '';
+  protected response = '';
+
+  setTab(tab: Tab) {
+    this.tab.set(tab);
+    this.table.goTo(1);
+    this.selectedId.set(null);
+    this.response = '';
+  }
+
+  select(request: RequestItem) {
+    this.selectedId.set(request.requestId);
+    this.response = '';
+  }
+
+  initials(name: string) {
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .map((p) => p[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+  }
 
   // Dias que um pedido em aberto está à espera de decisão (null se já foi decidido)
   waitingDays(request: RequestItem) {
-    if (request.status !== 'Pending' && request.status !== 'Approved - Awaiting License') return null;
-    return Math.floor((Date.now() - new Date(request.creationDateTime).getTime()) / (24 * 60 * 60 * 1000));
+    if (!isOpen(request)) return null;
+    return Math.floor((Date.now() - time(request.creationDateTime)) / (24 * 60 * 60 * 1000));
   }
 
-  // Pedido de urgência alta ainda por decidir (destacado na tabela)
-  isUrgent(request: RequestItem) {
-    return request.urgency === 'High' && this.waitingDays(request) !== null;
+  waiting(request: RequestItem) {
+    const days = this.waitingDays(request);
+    if (days === null) return '';
+    return days === 0 ? 'hoje' : `há ${days} ${days === 1 ? 'dia' : 'dias'}`;
   }
 
   // Só pedidos em aberto e que não são do próprio administrador
   canDecide(request: RequestItem) {
-    return (
-      (request.status === 'Pending' || request.status === 'Approved - Awaiting License') &&
-      request.employeeId !== this.auth.employeeId()
-    );
+    return isOpen(request) && request.employeeId !== this.auth.employeeId();
+  }
+
+  isUrgent(request: RequestItem) {
+    return request.urgency === 'High' && isOpen(request);
   }
 
   export() {
@@ -88,16 +140,11 @@ export class AdminRequests {
     ]);
   }
 
-  open(request: RequestItem, decision: Decision) {
-    this.selected.set({ request, decision });
-    this.justification = '';
-  }
-
-  confirm() {
-    const selected = this.selected();
-    if (!selected) return;
-    const { request, decision } = selected;
-    const text = this.justification.trim();
+  decide(decision: Decision) {
+    const request = this.current();
+    if (!request) return;
+    const text = this.response.trim();
+    if (decision === 'reject' && !text) return;
 
     this.saving.set(true);
     const call =
@@ -112,7 +159,8 @@ export class AdminRequests {
             ? `Pedido n.º ${request.requestId} aprovado. Se havia stock, a licença foi atribuída.`
             : `Pedido n.º ${request.requestId} rejeitado.`,
         );
-        this.selected.set(null);
+        this.selectedId.set(null);
+        this.response = '';
         this.saving.set(false);
         this.requests.reload();
         this.counters.reload();

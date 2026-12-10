@@ -19,6 +19,7 @@ import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/ta
   selector: 'app-stock',
   imports: [DatePipe, FormsModule, Icon, Modal, NewSoftwareDialog, Pager, Search, Skeleton, SortHeader],
   templateUrl: './stock.html',
+  styleUrl: './stock.css',
 })
 export class StockPage {
   private readonly api = inject(ApiService);

@@ -1,9 +1,9 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { isExpired, today } from '../../core/dates';
+import { expiryForecast } from '../../core/forecast';
 import { Activity, AdminMetrics, LicenseStock } from '../../core/models';
 import { UrgencyBadge } from '../../shared/badges';
 import { Skeleton } from '../../shared/table';
@@ -19,6 +19,13 @@ export class Supervision {
   protected readonly actionLabels = actionLabels;
   protected readonly entityLabels = entityLabels;
 
+  protected readonly tab = signal<'overview' | 'team' | 'stock'>('overview');
+  protected readonly tabs = [
+    { key: 'overview' as const, label: 'Visão geral' },
+    { key: 'team' as const, label: 'Equipa' },
+    { key: 'stock' as const, label: 'Stock e expirações' },
+  ];
+
   protected readonly metrics = httpResource<AdminMetrics>(() => `${environment.apiUrl}/admin/metrics`);
   private readonly activity = httpResource<Activity[]>(() => `${environment.apiUrl}/admin/activity`, {
     defaultValue: [],
@@ -31,28 +38,32 @@ export class Supervision {
   );
   protected readonly failed = computed(() => !!(this.metrics.error() || this.activity.error() || this.lots.error()));
 
-  // Lotes que expiram nos próximos 90 dias. Um lote precisa de renovação quando o stock livre
-  // dos outros lotes do mesmo software (que duram mais de 60 dias) não chega para as licenças em uso.
-  protected readonly forecast = computed(() => {
-    const daysUntil = (date: string) => Math.ceil((Date.parse(date.slice(0, 10)) - Date.parse(today())) / 86_400_000);
-    const valid = this.lots.value().filter((l) => !isExpired(l.expirationDate));
-    const rows = valid
-      .filter((l) => l.expirationDate && daysUntil(l.expirationDate) <= 90)
-      .map((l) => {
-        const days = daysUntil(l.expirationDate!);
-        const inUse = l.quantity - l.stock;
-        const cover = valid
-          .filter((o) => o.softwareId === l.softwareId && o.licenseId !== l.licenseId)
-          .filter((o) => !o.expirationDate || daysUntil(o.expirationDate) > 60)
-          .reduce((sum, o) => sum + o.stock, 0);
-        return { ...l, days, inUse, cover, renew: inUse > cover };
-      })
-      .sort((a, b) => a.days - b.days);
-    const within = (limit: number) => {
-      const list = rows.filter((r) => r.days <= limit);
-      return { limit, lots: list.length, licenses: list.reduce((sum, r) => sum + r.inUse, 0) };
-    };
-    return { rows, windows: [within(30), within(60), within(90)], toRenew: rows.filter((r) => r.renew).length };
+  protected readonly forecast = computed(() => expiryForecast(this.lots.value()));
+
+  // Tempo médio de resposta por urgência (a barra mais comprida é o maior tempo)
+  protected readonly urgencyBars = computed(() => {
+    const list = this.metrics.value()?.requestsByUrgency ?? [];
+    const max = Math.max(1, ...list.map((u) => u.averageResolutionHours));
+    return list.map((u) => ({ urgency: u.urgency, total: u.total, pending: u.pending, hours: u.averageResolutionHours, percent: (u.averageResolutionHours / max) * 100 }));
+  });
+
+  // Pedidos criados nos últimos 6 meses, contados a partir do registo de atividade
+  protected readonly monthly = computed(() => {
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - (5 - i), 1));
+    const key = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+    const counts = new Map(months.map((m) => [key(m), 0]));
+    for (const a of this.activity.value()) {
+      if (a.action !== 'Create' || a.entity !== 'Request') continue;
+      const k = key(new Date(a.registryDate));
+      if (counts.has(k)) counts.set(k, counts.get(k)! + 1);
+    }
+    const max = Math.max(1, ...counts.values());
+    return months.map((m) => ({
+      label: m.toLocaleDateString('pt-PT', { month: 'short' }).replace('.', ''),
+      count: counts.get(key(m))!,
+      percent: (counts.get(key(m))! / max) * 100,
+    }));
   });
 
   // Decisões de cada administrador, contadas a partir do registo de atividade
@@ -79,6 +90,6 @@ export class Supervision {
     this.activity
       .value()
       .filter((a) => a.employeeRole === 'Administrator')
-      .slice(0, 15),
+      .slice(0, 10),
   );
 }

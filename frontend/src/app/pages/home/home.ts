@@ -1,13 +1,15 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth.service';
 import { isExpired } from '../../core/dates';
+import { expiryForecast } from '../../core/forecast';
 import { CountersService } from '../../core/counters.service';
 import { AdminMetrics, LicenseStock, MyLicense, RequestItem, roleLabels } from '../../core/models';
 import { StatusBadge, statusLabels } from '../../shared/badges';
+import { Icon } from '../../shared/icon';
 import { Skeleton } from '../../shared/table';
 import { NewSoftwareDialog } from '../stock/new-software';
 
@@ -24,7 +26,7 @@ const statusColors: Record<string, string> = {
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, DecimalPipe, NewSoftwareDialog, RouterLink, Skeleton, StatusBadge],
+  imports: [DatePipe, DecimalPipe, Icon, NewSoftwareDialog, NgTemplateOutlet, RouterLink, Skeleton, StatusBadge],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -68,6 +70,37 @@ export class Home {
       .map(([name, stock]) => ({ name, stock }))
       .sort((a, b) => a.stock - b.stock);
   });
+
+  // O que precisa de atenção: urgentes, pedidos por decidir, stock esgotado ou baixo e lotes a renovar
+  protected readonly attention = computed(() => {
+    type Item = { icon: string; text: string; count: number; link: string; tone: 'danger' | 'warning' | 'info' };
+    const chief = this.auth.isChief();
+    const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+    const items: Item[] = [];
+    const m = this.metrics.value();
+
+    const urgent = chief ? (m?.requestsByUrgency.find((u) => u.urgency === 'High')?.pending ?? 0) : this.counters.urgent();
+    if (urgent) {
+      items.push({ icon: 'alert', tone: 'danger', count: urgent, link: chief ? '/chief/supervision' : '/admin/requests',
+        text: plural(urgent, 'pedido de urgência alta por decidir', 'pedidos de urgência alta por decidir') });
+    }
+    const toDecide = this.counters.toDecide().length;
+    if (!chief && toDecide) {
+      items.push({ icon: 'requests', tone: 'warning', count: toDecide, link: '/admin/requests', text: plural(toDecide, 'pedido por decidir', 'pedidos por decidir') });
+    }
+    const out = this.lowStock().filter((s) => s.stock === 0).length;
+    const low = this.lowStock().length - out;
+    if (out) items.push({ icon: 'stock', tone: 'danger', count: out, link: '/stock', text: plural(out, 'software esgotado', 'software esgotado') });
+    if (low) items.push({ icon: 'stock', tone: 'warning', count: low, link: '/stock', text: plural(low, 'software com pouco stock', 'software com pouco stock') });
+    if (chief) {
+      const renew = this.forecast().toRenew;
+      if (renew) items.push({ icon: 'clock', tone: 'warning', count: renew, link: '/chief/supervision', text: plural(renew, 'lote a renovar', 'lotes a renovar') });
+      const awaiting = m?.awaitingLicenseRequests ?? 0;
+      if (awaiting) items.push({ icon: 'key', tone: 'info', count: awaiting, link: '/chief/supervision', text: plural(awaiting, 'pedido à espera de licença', 'pedidos à espera de licença') });
+    }
+    return items;
+  });
+  protected readonly forecast = computed(() => expiryForecast(this.lots.value()));
 
   // Gráfico circular dos pedidos por estado
   protected readonly statusChart = computed(() => {

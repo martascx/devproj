@@ -3,17 +3,19 @@
     <h1>Licenças atribuídas</h1>
     <p class="muted">Licenças em uso pela equipa. Ao revogar, a chave deixa de estar associada ao email e volta ao stock.</p>
   </div>
-    <button type="button" class="secondary with-icon" (click)="export()"><app-icon name="download" /> Exportar CSV</button>
+  <button type="button" class="secondary with-icon" (click)="export()"><app-icon name="download" /> Exportar CSV</button>
 </header>
+
+<div class="tabs" role="tablist" aria-label="Estado das licenças">
+  @for (t of tabs(); track t.key) {
+    <button type="button" role="tab" class="tab" [class.active]="active() === t.key" [attr.aria-selected]="active() === t.key" (click)="active.set(t.key)">
+      {{ t.label }} <span class="count">{{ t.count }}</span>
+    </button>
+  }
+</div>
 
 <div class="toolbar">
   <app-search [table]="table" placeholder="Pesquisar por colaborador, software ou email" />
-  <select aria-label="Mostrar" [ngModel]="active()" (ngModelChange)="active.set($event)">
-    <option value="active">Ativas</option>
-    <option value="expired">Expiradas</option>
-    <option value="revoked">Revogadas</option>
-    <option value="">Todas</option>
-  </select>
 </div>
 
 @if (licenses.error()) {
@@ -27,9 +29,6 @@
         <tr>
           <th sort="employeeName" [table]="table">Colaborador</th>
           <th sort="softwareName" [table]="table">Software</th>
-          <th>Chave</th>
-          <th sort="email" [table]="table">Email</th>
-          <th sort="startDate" [table]="table">Início</th>
           <th sort="expirationDate" [table]="table">Validade</th>
           <th sort="isActive" [table]="table">Estado</th>
           <th><span class="sr-only">Ações</span></th>
@@ -38,31 +37,34 @@
       <tbody>
         @for (l of table.visible(); track l.employeeLicenseId) {
           <tr>
-            <td>{{ l.employeeName }}</td>
-            <td>{{ l.softwareName }}</td>
-            <td class="mono nowrap" [title]="l.productKey ?? ''">
-              {{ l.productKey ? l.productKey.slice(0, 12) + '…' : '—' }}
+            <td>
+              <span class="person"><span class="chip-avatar" aria-hidden="true">{{ initials(l.employeeName) }}</span> <strong>{{ l.employeeName }}</strong></span>
             </td>
-            <td>{{ l.email ?? '—' }}</td>
-            <td class="nowrap">{{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</td>
-            <td class="nowrap">{{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}</td>
+            <td>
+              {{ l.softwareName }}
+              @if (l.email) { <span class="sub">{{ l.email }}</span> }
+            </td>
+            <td class="nowrap">
+              {{ (l.expirationDate | date: 'dd/MM/yyyy') ?? 'Sem validade' }}
+              <span class="sub">Desde {{ (l.startDate | date: 'dd/MM/yyyy') ?? '—' }}</span>
+            </td>
             <td>
               @switch (state(l)) {
                 @case ('active') { <span class="badge success">Ativa</span> }
                 @case ('expired') { <span class="badge warning">Expirada</span> }
-                @case ('revoked') { <span class="badge danger">Revogada {{ l.revokeDate | date: 'dd/MM/yyyy' }}</span> }
+                @case ('revoked') { <span class="badge danger">Revogada</span> <span class="sub">{{ l.revokeDate | date: 'dd/MM/yyyy' }}</span> }
               }
             </td>
-            <td>
+            <td class="nowrap">
               @if (state(l) === 'active') {
-                <button class="small secondary" (click)="revoking.set(l)">Revogar</button>
+                <button class="small secondary row-actions" (click)="revoking.set(l)">Revogar</button>
               }
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="8" class="empty">
-              {{ table.query() ? 'Nenhuma licença corresponde à pesquisa.' : 'Não há licenças.' }}
+            <td colspan="5" class="empty">
+              {{ table.query() ? 'Nenhuma licença corresponde à pesquisa.' : 'Não há licenças neste estado.' }}
             </td>
           </tr>
         }
