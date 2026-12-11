@@ -44,8 +44,13 @@ services:
     ports:
       - "5000:8080"
     environment:
+      environment:
       ConnectionStrings__License: "Server=db,1433;Database=License;User Id=sa;Password=KeyController123!;TrustServerCertificate=True;"
       Jwt__Key: "chave-apenas-para-desenvolvimento-local-keycontroller"
+      Email__Host: "${EMAIL_HOST:-live.smtp.mailtrap.io}"
+      Email__Port: "${EMAIL_PORT:-2525}"
+      Email__Username: "${EMAIL_USERNAME:-api}"
+      Email__Password: "${EMAIL_PASSWORD:-52d033380d9351ae94225d44cde137f9}"
     depends_on:
       db-init:
         condition: service_completed_successfully

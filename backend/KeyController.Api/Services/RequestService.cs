@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KeyController.Api.Services;
 
-public class RequestService(AppDbContext db, IConfiguration config)
+public class RequestService(AppDbContext db, IConfiguration config, EmailService emailService)
 {
     private const string Pending = "Pending";
     private const string AwaitingLicense = "Approved - Awaiting License";
@@ -47,6 +47,17 @@ public class RequestService(AppDbContext db, IConfiguration config)
         db.Log(employeeId, "Create", "Request", $"Criou o pedido {request.RequestId} de {software.Name}.");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
+
+        if (dto.Urgency == "High")
+        {
+            var employeeName = await db.Employees
+                .Where(e => e.EmployeeId == employeeId)
+                .Select(e => e.Name)
+                .FirstOrDefaultAsync() ?? $"Colaborador #{employeeId}";
+
+            await emailService.NotifyAdminsHighUrgencyAsync(
+                request.RequestId, employeeName, software.Name, dto.Justification);
+        }
 
         return ServiceResult.Ok(request.RequestId);
     }

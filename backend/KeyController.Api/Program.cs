@@ -26,6 +26,8 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<RequestService>();
 builder.Services.AddScoped<LicenseService>();
 builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<EmailService>();
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
     options.MapInboundClaims = false;
