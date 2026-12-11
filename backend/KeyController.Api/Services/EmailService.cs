@@ -13,7 +13,6 @@ public class EmailService(AppDbContext db, IConfiguration config, ILogger<EmailS
         var username = config["Email:Username"];
         var password = config["Email:Password"];
 
-        // Se o Mailtrap não estiver configurado no ambiente local, ignora silenciosamente
         if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             return;
 
@@ -23,13 +22,18 @@ public class EmailService(AppDbContext db, IConfiguration config, ILogger<EmailS
             .Select(e => e.Email)
             .ToListAsync();
 
+        // Redireciona para o email real de demonstração, se configurado
+        var overrideTo = config["Email:OverrideTo"];
+        if (!string.IsNullOrWhiteSpace(overrideTo))
+            adminEmails = [overrideTo];
+
         if (adminEmails.Count == 0)
             return;
 
         try
         {
-            var port = config.GetValue("Email:Port", 2525);
-            var from = config["Email:From"] ?? "noreply@keycontroller.pt";
+            var port = config.GetValue("Email:Port", 587);
+            var from = string.IsNullOrWhiteSpace(config["Email:From"]) ? username : config["Email:From"]!;
 
             using var client = new SmtpClient(host, port)
             {
@@ -51,7 +55,7 @@ public class EmailService(AppDbContext db, IConfiguration config, ILogger<EmailS
                        - Software: {softwareName}
                        - Justificação: {justification}
 
-                       Acede à plataforma Natixis para analisar e aprovar o pedido.
+                       Acede à plataforma Nactive para analisar e aprovar o pedido.
                        """,
                 IsBodyHtml = false
             };
