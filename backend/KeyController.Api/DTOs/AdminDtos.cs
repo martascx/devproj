@@ -9,6 +9,8 @@ public record ActivityLogDto(
 
 public record StatusMetricDto(string Status, int Count);
 
+public record UrgencyMetricDto(string Urgency, int Total, int Pending, double AverageResolutionHours);
+
 public record SoftwareStockMetricDto(string SoftwareName, int TotalQuantity, int AvailableStock, int ActiveUsers);
 
 public record AdminMetricsDto(
@@ -18,4 +20,5 @@ public record AdminMetricsDto(
     double AverageResolutionHours,
     int TotalActiveLicenses,
     List<StatusMetricDto> RequestsByStatus,
-    List<SoftwareStockMetricDto> StockBySoftware);
+    List<SoftwareStockMetricDto> StockBySoftware,
+    List<UrgencyMetricDto> RequestsByUrgency);

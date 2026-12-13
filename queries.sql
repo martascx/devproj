@@ -37,7 +37,7 @@ CREATE TABLE Request(
 	Urgency nvarchar(10) not null,
 	Status nvarchar(30) not null,
 	ConclusionDate datetime, --depois seria atualizada
-	UserJustification nvarchar(255) not null,
+	UserJustification nvarchar(255), --opcional, exceto nos pedidos de urgência alta
 	AdminJustification nvarchar(255), --depois seria atualizada
 
 	FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
@@ -45,6 +45,8 @@ CREATE TABLE Request(
 	FOREIGN KEY (AdminID) REFERENCES Employee(EmployeeID),
 
 	CHECK (Urgency IN ('Low', 'Medium', 'High')),
+	CHECK (UserJustification IS NULL OR LEN(LTRIM(RTRIM(UserJustification))) > 0),
+	CHECK (Urgency <> 'High' OR UserJustification IS NOT NULL), --urgência alta exige justificação
 	CHECK (Status IN (
 		'Pending',
 		'Approved - Awaiting License',
@@ -179,69 +181,69 @@ INSERT INTO Request
  UserJustification, AdminJustification)
 VALUES
 -- 1
-(1, 1, 7, '2025-12-03 09:00:00', 'High',
+(1, 1, 7, '2025-12-03 09:00:00', 'Medium',
  'Completed', '2025-12-04 11:00:00',
- 'Necessito de ferramentas de produtividade para as minhas tarefas.',
+ 'Preciso do Microsoft 365 para trabalhar nos documentos partilhados da equipa de Marketing.',
  'Pedido aprovado e licença atribuída.'),
 -- 2
 (2, 4, 8, '2025-12-15 10:00:00', 'Low',
  'Rejected', '2025-12-18 15:00:00',
- 'Necessito de software para um projeto.',
+ NULL,
  'Pedido rejeitado por falta de justificação.'),
 -- 3
 (3, 2, 7, '2026-01-05 11:00:00', 'Medium',
  'Completed', '2026-01-08 10:00:00',
- 'Necessito de ferramentas de design.',
+ NULL,
  'Pedido aprovado e licença atribuída.'),
 -- 4
 (4, 5, 8, '2026-01-20 14:00:00', 'High',
  'Rejected', '2026-01-22 09:30:00',
- 'Necessito de ferramentas de comunicação.',
- 'Pedido rejeitado: a comunicação interna é feita no Teams.'),
+ 'O cliente pediu um canal de comunicação direto durante a campanha e a reunião é amanhã.',
+ 'Pedido rejeitado: a comunicação interna é feita no Teams e o pedido não foi considerado urgente.'),
 -- 5
-(5, 3, 8, '2026-02-02 09:30:00', 'High',
+(5, 3, 8, '2026-02-02 09:30:00', 'Medium',
  'Completed', '2026-02-03 12:00:00',
- 'Necessito de software de desenvolvimento.',
+ 'Preciso do IntelliJ para o desenvolvimento do módulo de relatórios.',
  'Pedido aprovado e licença atribuída.'),
 -- 6
 (1, 4, 7, '2026-02-19 15:00:00', 'Medium',
  'Rejected', '2026-02-23 11:00:00',
- 'Necessito de software para engenharia.',
+ 'Preciso do AutoCAD para consultar plantas de engenharia.',
  'Pedido rejeitado por falta de necessidade comprovada.'),
 -- 7
 (2, 1, 7, '2026-03-04 10:00:00', 'Low',
  'Completed', '2026-03-10 09:00:00',
- 'Necessito de ferramentas de produtividade.',
+ NULL,
  'Pedido aprovado e licença atribuída.'),
 -- 8
 (3, 6, 8, '2026-03-21 11:00:00', 'Medium',
  'Completed', '2026-03-23 10:00:00',
- 'Necessito de ferramentas de desenvolvimento.',
+ 'Preciso do Visual Studio para manter as aplicações internas em .NET.',
  'Pedido aprovado e licença atribuída.'),
 -- 9
-(4, 2, 8, '2026-04-06 09:00:00', 'High',
+(4, 2, 8, '2026-04-06 09:00:00', 'Medium',
  'Completed', '2026-04-07 14:00:00',
- 'Necessito de software para edição gráfica.',
+ 'Preciso do Adobe Creative Cloud para editar os materiais gráficos da newsletter.',
  'Pedido aprovado e licença atribuída.'),
 -- 10
 (5, 5, 7, '2026-04-17 16:00:00', 'Low',
  'Rejected', '2026-04-20 10:00:00',
- 'Necessito de uma ferramenta de comunicação.',
+ 'Gostava de ter o Slack para falar com os fornecedores.',
  'Pedido rejeitado por já existir uma alternativa disponível.'),
 -- 11
 (1, 3, 7, '2026-05-04 08:30:00', 'Medium',
  'Completed', '2026-05-09 16:00:00',
- 'Necessito de software de programação.',
+ NULL,
  'Pedido aprovado e licença atribuída.'),
 -- 12
-(2, 9, NULL, '2026-05-22 12:00:00', 'High',
+(2, 9, NULL, '2026-12-03 10:00:00', 'High',
  'Pending', NULL,
- 'Necessito do Power BI para os relatórios financeiros mensais.',
+ 'Preciso do Power BI até sexta-feira para entregar os relatórios financeiros mensais à administração.',
  NULL),
 -- 13
 (2, 4, 8, '2026-06-02 09:00:00', 'High',
  'Completed', '2026-06-02 15:00:00',
- 'Necessito de software de desenho técnico para um projeto de obra.',
+ 'Preciso do AutoCAD esta semana: o projeto de obra tem entrega ao cliente na segunda-feira.',
  'Pedido aprovado e licença atribuída.'),
 -- 14
 (4, 5, 7, '2026-06-18 10:30:00', 'Medium',
@@ -251,12 +253,12 @@ VALUES
 -- 15
 (5, 5, 7, '2026-07-06 11:00:00', 'Low',
  'Completed', '2026-07-15 09:00:00',
- 'Necessito do Slack para comunicar com os clientes.',
+ NULL,
  'Pedido aprovado e licença atribuída.'),
 -- 16
 (1, 6, 8, '2026-07-23 14:00:00', 'High',
  'Completed', '2026-07-24 09:00:00',
- 'Necessito de ferramentas de desenvolvimento.',
+ 'Preciso do Visual Studio para corrigir uma falha em produção no serviço interno de faturação.',
  'Pedido aprovado e licença atribuída.'),
 -- 17
 (2, 6, 8, '2026-08-03 09:00:00', 'Medium',
@@ -266,37 +268,37 @@ VALUES
 -- 18
 (3, 4, 7, '2026-08-19 15:00:00', 'Low',
  'Rejected', '2026-08-22 11:00:00',
- 'Necessito de software de engenharia.',
+ 'Preciso do AutoCAD para rever as plantas do projeto.',
  'Pedido rejeitado por falta de disponibilidade orçamental.'),
 -- 19
-(5, 4, 7, '2026-09-01 10:00:00', 'High',
+(5, 4, 7, '2026-09-01 10:00:00', 'Medium',
  'Completed', '2026-09-04 14:00:00',
- 'Necessito de software de desenho técnico para propostas a clientes.',
+ 'Preciso do AutoCAD para preparar propostas técnicas para clientes.',
  'Pedido aprovado e licença atribuída.'),
 -- 20
-(5, 8, NULL, '2026-09-16 11:30:00', 'Medium',
+(5, 8, NULL, '2026-11-26 14:30:00', 'Medium',
  'Pending', NULL,
- 'Necessito do Zoom para reuniões com clientes externos.',
+ NULL,
  NULL),
 -- 21
-(2, 5, 8, '2026-10-05 09:00:00', 'High',
+(2, 5, 8, '2026-10-05 09:00:00', 'Medium',
  'Completed', '2026-10-06 16:00:00',
- 'Necessito do Slack para comunicar com a equipa.',
+ 'Preciso do Slack para coordenar o trabalho com os fornecedores.',
  'Pedido aprovado e licença atribuída.'),
 -- 22
 (2, 4, 7, '2026-10-20 14:30:00', 'Low',
  'Rejected', '2026-10-24 10:00:00',
- 'Necessito de software de engenharia.',
+ NULL,
  'Pedido rejeitado por falta de justificação.'),
 -- 23
 (11, 6, 7, '2026-11-02 08:45:00', 'Medium',
  'Completed', '2026-11-04 12:00:00',
- 'Necessito de software de desenvolvimento.',
+ 'Preciso do Visual Studio para o desenvolvimento do portal interno.',
  'Pedido aprovado e licença atribuída.'),
 -- 24
 (4, 6, 8, '2026-11-18 16:00:00', 'High',
  'Approved - Awaiting License', NULL,
- 'Necessito de ferramentas de desenvolvimento.',
+ 'Preciso do Visual Studio para concluir o módulo de relatórios, que tem entrega marcada para esta semana.',
  'Pedido aprovado. Aguarda disponibilidade de licença.'),
 -- 25
 (10, 3, 7, '2026-02-10 09:00:00', 'Medium',
@@ -306,12 +308,12 @@ VALUES
 -- 26
 (12, 7, 8, '2026-02-12 14:00:00', 'High',
  'Completed', '2026-02-13 09:30:00',
- 'Necessito do Figma para os protótipos da nova campanha.',
+ 'Preciso do Figma para finalizar os protótipos da nova campanha, que é apresentada ao cliente na quinta-feira.',
  'Pedido aprovado e licença atribuída.'),
 -- 27
 (13, 1, 7, '2026-02-25 10:00:00', 'Low',
  'Completed', '2026-02-26 11:00:00',
- 'Necessito do Microsoft 365 para preparar propostas comerciais.',
+ NULL,
  'Pedido aprovado e licença atribuída.'),
 -- 28
 (14, 9, 8, '2026-05-05 09:15:00', 'Medium',
@@ -326,7 +328,7 @@ VALUES
 -- 30
 (16, 2, 7, '2026-06-15 15:00:00', 'High',
  'Completed', '2026-06-16 10:00:00',
- 'Necessito do Adobe para os materiais da campanha de verão.',
+ 'Preciso do Adobe Creative Cloud para fechar os materiais da campanha de verão, que arranca na próxima semana.',
  'Pedido aprovado e licença atribuída.'),
 -- 31
 (17, 1, 20, '2026-07-01 09:00:00', 'Low',
@@ -339,14 +341,14 @@ VALUES
  'Necessito do Power BI para acompanhar os indicadores de licenças.',
  'Pedido aprovado e licença atribuída.'),
 -- 33
-(18, 7, 20, '2026-07-20 11:00:00', 'High',
+(18, 7, 20, '2026-07-20 11:00:00', 'Medium',
  'Completed', '2026-07-21 10:00:00',
  'Necessito do Figma para o redesenho da intranet.',
  'Pedido aprovado e licença atribuída.'),
 -- 34
 (19, 8, 7, '2026-08-10 10:00:00', 'Low',
  'Completed', '2026-08-11 12:00:00',
- 'Necessito do Zoom para reuniões com parceiros.',
+ NULL,
  'Pedido aprovado e licença atribuída.'),
 -- 35
 (16, 8, 8, '2026-08-25 16:00:00', 'Low',
@@ -366,7 +368,7 @@ VALUES
 -- 38
 (14, 11, 20, '2026-09-14 10:00:00', 'High',
  'Completed', '2026-09-15 11:00:00',
- 'Necessito do SAP Business One para a contabilidade.',
+ 'Preciso do SAP Business One para o fecho de contas do trimestre, que termina esta semana.',
  'Pedido aprovado e licença atribuída.'),
 -- 39
 (10, 10, 8, '2026-09-22 15:00:00', 'Medium',
@@ -381,10 +383,10 @@ VALUES
 -- 41
 (11, 1, 8, '2026-10-12 11:00:00', 'Low',
  'Completed', '2026-10-13 09:00:00',
- 'Necessito do Microsoft 365 para a documentação técnica.',
+ NULL,
  'Pedido aprovado e licença atribuída.'),
 -- 42
-(12, 2, 7, '2026-10-19 10:00:00', 'High',
+(12, 2, 7, '2026-10-19 10:00:00', 'Medium',
  'Completed', '2026-10-20 10:00:00',
  'Necessito do Adobe para o novo manual de marca.',
  'Pedido aprovado e licença atribuída.'),
@@ -394,7 +396,7 @@ VALUES
  'Gostava de usar o Power BI para análises de vendas.',
  'Pedido rejeitado: as análises de vendas já estão no CRM.'),
 -- 44
-(15, 3, 8, '2026-11-05 09:00:00', 'High',
+(15, 3, 8, '2026-11-05 09:00:00', 'Medium',
  'Completed', '2026-11-06 10:00:00',
  'Necessito do IntelliJ para o projeto de integração.',
  'Pedido aprovado e licença atribuída.'),
@@ -416,17 +418,17 @@ VALUES
 -- 48
 (10, 6, 20, '2026-11-25 10:00:00', 'High',
  'Approved - Awaiting License', NULL,
- 'Necessito do Visual Studio para o novo serviço de faturação.',
+ 'Preciso do Visual Studio para o novo serviço de faturação, com entrada em produção marcada para dezembro.',
  'Pedido aprovado. Aguarda disponibilidade de licença.'),
 -- 49
 (20, 8, NULL, '2026-11-30 15:00:00', 'Low',
  'Pending', NULL,
- 'Necessito do Zoom para dar formações às equipas.',
+ NULL,
  NULL),
 -- 50
 (16, 7, NULL, '2026-12-02 10:00:00', 'High',
  'Pending', NULL,
- 'Necessito do Figma para a campanha de Natal.',
+ 'Preciso do Figma para a campanha de Natal, que tem de estar publicada na próxima semana.',
  NULL),
 -- 51
 (15, 11, NULL, '2026-12-03 09:30:00', 'Medium',
@@ -436,12 +438,12 @@ VALUES
 -- 52
 (11, 10, NULL, '2026-12-04 14:00:00', 'Low',
  'Pending', NULL,
- 'Necessito do Postman para testar a API interna.',
+ NULL,
  NULL),
 -- 53
 (13, 5, 8, '2026-12-04 16:00:00', 'Medium',
  'Completed', '2026-12-05 09:00:00',
- 'Necessito do Slack para falar com a equipa de produto.',
+ NULL,
  'Pedido aprovado e licença atribuída.');
 
 -- A chave de ativação é um código de 64 caracteres; o email só fica associado enquanto a licença está ativa
@@ -652,7 +654,7 @@ VALUES
  'Aprovou o pedido 11 de JetBrains IntelliJ.'),
 (7, 'Assign', 'EmployeeLicense', '2026-05-09 16:00:00',
  'Atribuiu uma licença de JetBrains IntelliJ ao pedido 11.'),
-(2, 'Create', 'Request', '2026-05-22 12:00:00',
+(2, 'Create', 'Request', '2026-12-03 10:00:00',
  'Criou o pedido 12 de Power BI.'),
 (9, 'Create', 'Software', '2026-06-01 08:30:00',
  'Adicionou o software Postman.'),
@@ -764,7 +766,7 @@ VALUES
  'Aprovou o pedido 38 de SAP Business One.'),
 (20, 'Assign', 'EmployeeLicense', '2026-09-15 11:00:00',
  'Atribuiu uma licença de SAP Business One ao pedido 38.'),
-(5, 'Create', 'Request', '2026-09-16 11:30:00',
+(5, 'Create', 'Request', '2026-11-26 14:30:00',
  'Criou o pedido 20 de Zoom.'),
 (9, 'View', 'Request', '2026-09-17 10:00:00',
  'Consultou os pedidos pendentes para supervisão.'),

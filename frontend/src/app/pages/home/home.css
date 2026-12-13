@@ -26,3 +26,23 @@ a.secondary-link:hover { background: var(--info-bg); color: var(--primary); }
 .bar div { height: 100%; border-radius: 999px; background: var(--primary); }
 .bar div.full { background: var(--danger); }
 .bar-value { text-align: right; color: var(--muted); font-size: 0.9rem; }
+
+.charts.single { grid-template-columns: minmax(0, 560px); }
+.card-title { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.75rem; }
+
+/* Lista "Atenção necessária" */
+.attn { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.4rem; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; border-radius: 8px; transition: background 0.12s; }
+.attn:first-of-type { border-top: none; }
+.attn:hover { background: var(--surface-alt); }
+.attn-text { flex: 1; }
+.attn-icon { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 10px; flex-shrink: 0; }
+.attn-icon.danger { background: var(--danger-bg); color: var(--danger); }
+.attn-icon.warning { background: var(--warning-bg); color: var(--warning); }
+.attn-icon.info { background: var(--info-bg); color: var(--info); }
+.go { color: var(--muted); transform: rotate(-90deg); }
+
+.personal { margin-top: 0; }
+.inline-stats { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+.inline-stats a { display: flex; align-items: baseline; gap: 0.5rem; color: var(--text); text-decoration: none; }
+.inline-stats strong { font-size: 1.5rem; font-weight: 650; }
+.inline-stats span { color: var(--muted); font-size: 0.85rem; }

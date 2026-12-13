@@ -26,7 +26,6 @@
       <thead>
         <tr>
           <th sort="name" [table]="table">Nome</th>
-          <th sort="email" [table]="table">Email</th>
           <th sort="role" [table]="table">Papel</th>
           <th sort="department" [table]="table">Departamento</th>
           <th sort="isActive" [table]="table">Estado</th>
@@ -36,8 +35,12 @@
       <tbody>
         @for (e of table.visible(); track e.employeeId) {
           <tr>
-            <td><strong>{{ e.name }}</strong></td>
-            <td>{{ e.email }}</td>
+            <td>
+              <span class="person">
+                <span class="chip-avatar" aria-hidden="true">{{ initials(e.name) }}</span>
+                <span><strong>{{ e.name }}</strong><span class="sub">{{ e.email }}</span></span>
+              </span>
+            </td>
             <td>{{ roleLabels[e.role] }}</td>
             <td>{{ e.department }}</td>
             <td>
@@ -45,14 +48,14 @@
                 {{ e.isActive ? 'Ativo' : 'Inativo' }}
               </span>
             </td>
-            <td>
+            <td class="nowrap">
               @if (e.employeeId !== auth.employeeId()) {
-                <button class="small secondary" (click)="target.set(e)">{{ e.isActive ? 'Desativar' : 'Reativar' }}</button>
+                <button class="small secondary row-actions" (click)="target.set(e)">{{ e.isActive ? 'Desativar' : 'Reativar' }}</button>
               }
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="6" class="empty">Nenhum utilizador corresponde aos filtros.</td></tr>
+          <tr><td colspan="5" class="empty">Nenhum utilizador corresponde aos filtros.</td></tr>
         }
       </tbody>
     </table>

@@ -20,6 +20,9 @@ export class CountersService {
       .filter((r) => (r.status === 'Pending' || r.status === 'Approved - Awaiting License') && r.employeeId !== me);
   });
 
+  // Dos pedidos por decidir, os de urgência alta
+  readonly urgent = computed(() => this.toDecide().filter((r) => r.urgency === 'High').length);
+
   reload() {
     this.requests.reload();
   }

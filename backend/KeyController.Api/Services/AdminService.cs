@@ -101,6 +101,23 @@ public class AdminService(AppDbContext db)
             ? Math.Round(resolvedMinutes.Average() / 60.0, 1)
             : 0;
 
+        // Pedidos e tempo médio de resposta por nível de urgência (alta, média, baixa)
+        var byUrgency = (await db.Requests
+                .AsNoTracking()
+                .Select(r => new { r.Urgency, r.Status, r.CreationDateTime, r.ConclusionDate })
+                .ToListAsync())
+            .GroupBy(r => r.Urgency)
+            .Select(g =>
+            {
+                var done = g.Where(r => r.ConclusionDate != null).ToList();
+                var hours = done.Count > 0
+                    ? Math.Round(done.Average(r => (r.ConclusionDate!.Value - r.CreationDateTime).TotalHours), 1)
+                    : 0;
+                return new UrgencyMetricDto(g.Key, g.Count(), g.Count(r => r.Status == "Pending"), hours);
+            })
+            .OrderBy(u => u.Urgency == "High" ? 0 : u.Urgency == "Medium" ? 1 : 2)
+            .ToList();
+
         var stockBySoftware = await db.Softwares
             .AsNoTracking()
             .OrderBy(s => s.Name)
@@ -123,6 +140,7 @@ public class AdminService(AppDbContext db)
             AverageResolutionHours: avgHours,
             TotalActiveLicenses: totalActiveLicenses,
             RequestsByStatus: requestsByStatus,
-            StockBySoftware: stockBySoftware);
+            StockBySoftware: stockBySoftware,
+            RequestsByUrgency: byUrgency);
     }
 }

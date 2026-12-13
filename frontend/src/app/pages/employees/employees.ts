@@ -16,6 +16,7 @@ import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/ta
   selector: 'app-employees',
   imports: [FormsModule, Icon, Modal, Pager, Search, Skeleton, SortHeader],
   templateUrl: './employees.html',
+  styleUrl: './employees.css',
 })
 export class Employees {
   private readonly api = inject(ApiService);
@@ -58,6 +59,16 @@ export class Employees {
         this.saving.set(false);
       },
     });
+  }
+
+  initials(name: string) {
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .map((p) => p[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
   }
 
   export() {

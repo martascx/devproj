@@ -110,6 +110,8 @@ Há mais colaboradores no `queries.sql`, com a mesma password. `rui.almeida@empr
 
 - Ao aprovar, a API gera a chave de ativação e associa-a ao email da empresa de quem pediu. Sem stock, o pedido fica "aprovado, à espera de licença" e pode ser aprovado de novo quando houver licenças.
 - Ao revogar, o email deixa de estar associado à chave e a licença volta ao stock.
+- A urgência do pedido é baixa, média ou alta. A justificação é opcional, exceto na urgência alta, onde é obrigatória
+  (a API responde 400 e a base de dados tem um `CHECK`). Os administradores veem primeiro os pedidos de urgência alta.
 - Cada utilizador pode ter várias licenças do mesmo software, até ao máximo de licenças ativas em `Licenses:MaxActivePerEmployee` (`appsettings.json`, 5).
 - Ninguém decide os próprios pedidos: os pedidos de administradores e do chefe são decididos por outro administrador.
 - Licenças e lotes com a validade ultrapassada deixam de contar como ativos e como stock.

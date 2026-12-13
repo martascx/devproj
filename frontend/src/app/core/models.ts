@@ -26,7 +26,7 @@ export type Urgency = 'Low' | 'Medium' | 'High';
 export interface NewRequest {
   softwareId: number;
   urgency: Urgency;
-  justification: string;
+  justification: string | null;
 }
 
 export interface RequestItem {
@@ -39,7 +39,7 @@ export interface RequestItem {
   status: string;
   creationDateTime: string;
   conclusionDate: string | null;
-  userJustification: string;
+  userJustification: string | null;
   adminJustification: string | null;
   adminId: number | null;
 }
@@ -117,5 +117,6 @@ export interface AdminMetrics {
   averageResolutionHours: number;
   totalActiveLicenses: number;
   requestsByStatus: { status: string; count: number }[];
+  requestsByUrgency: { urgency: string; total: number; pending: number; averageResolutionHours: number }[];
   stockBySoftware: { softwareName: string; totalQuantity: number; availableStock: number; activeUsers: number }[];
 }

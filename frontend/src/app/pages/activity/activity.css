@@ -1,0 +1,5 @@
+.act { display: flex; align-items: center; gap: 0.7rem; }
+.act-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 9px; flex-shrink: 0; background: var(--surface-alt); color: var(--muted); }
+.act-icon.success { background: var(--success-bg); color: var(--success); }
+.act-icon.danger { background: var(--danger-bg); color: var(--danger); }
+.act-icon.info { background: var(--info-bg); color: var(--info); }

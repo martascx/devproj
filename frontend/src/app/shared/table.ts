@@ -6,7 +6,7 @@ type Key<T> = keyof T & string;
 export function tableState<T>(
   rows: () => T[],
   text: (row: T) => string,
-  options: { pageSize?: number; sort?: Key<T>; desc?: boolean } = {},
+  options: { pageSize?: number; sort?: Key<T>; desc?: boolean; thenBy?: Key<T> } = {},
 ) {
   const pageSize = options.pageSize ?? 10;
   const query = signal('');
@@ -18,7 +18,10 @@ export function tableState<T>(
     const q = query().trim().toLowerCase();
     const list = q ? rows().filter((r) => text(r).toLowerCase().includes(q)) : [...rows()];
     const key = sortKey();
-    return key ? list.sort((a, b) => compare(a[key], b[key]) * sortDir()) : list;
+    const thenBy = options.thenBy;
+    return key
+      ? list.sort((a, b) => compare(a[key], b[key]) * sortDir() || (thenBy ? compare(a[thenBy], b[thenBy]) : 0))
+      : list;
   });
   const pages = computed(() => Math.max(1, Math.ceil(filtered().length / pageSize)));
   const current = computed(() => Math.min(page(), pages()));

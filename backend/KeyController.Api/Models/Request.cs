@@ -21,7 +21,7 @@ public partial class Request
 
     public DateTime? ConclusionDate { get; set; }
 
-    public string UserJustification { get; set; } = null!;
+    public string? UserJustification { get; set; }
 
     public string? AdminJustification { get; set; }
 

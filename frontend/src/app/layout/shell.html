@@ -9,7 +9,12 @@
         <app-icon [name]="item.icon" />
         <span class="label">{{ item.label }}</span>
         @if (item.count && counters.toDecide().length) {
-          <span class="count" [attr.aria-label]="counters.toDecide().length + ' por decidir'">
+          <span
+            class="count"
+            [class.urgent]="counters.urgent()"
+            [attr.aria-label]="counters.toDecide().length + ' por decidir, ' + counters.urgent() + ' urgentes'"
+            [title]="counters.urgent() ? counters.urgent() + ' com urgência alta' : ''"
+          >
             {{ counters.toDecide().length }}
           </span>
         }

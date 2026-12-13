@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
@@ -18,8 +17,9 @@ const stateLabels: Record<LicenseState, string> = { active: 'Ativa', expired: 'E
 
 @Component({
   selector: 'app-assigned-licenses',
-  imports: [DatePipe, FormsModule, Icon, Modal, Pager, Search, Skeleton, SortHeader],
+  imports: [DatePipe, Icon, Modal, Pager, Search, Skeleton, SortHeader],
   templateUrl: './assigned-licenses.html',
+  styleUrl: './assigned-licenses.css',
 })
 export class AssignedLicenses {
   private readonly api = inject(ApiService);
@@ -33,6 +33,16 @@ export class AssignedLicenses {
   private readonly filtered = computed(() =>
     this.licenses.value().filter((l) => this.active() === '' || this.state(l) === this.active()),
   );
+  protected readonly tabs = computed(() => {
+    const all = this.licenses.value();
+    const count = (s: LicenseState) => all.filter((l) => this.state(l) === s).length;
+    return [
+      { key: 'active' as const, label: 'Ativas', count: count('active') },
+      { key: 'expired' as const, label: 'Expiradas', count: count('expired') },
+      { key: 'revoked' as const, label: 'Revogadas', count: count('revoked') },
+      { key: '' as const, label: 'Todas', count: all.length },
+    ];
+  });
   protected readonly table = tableState(
     () => this.filtered(),
     (l) => `${l.employeeName} ${l.softwareName} ${l.email ?? ''}`,
@@ -41,6 +51,16 @@ export class AssignedLicenses {
 
   protected readonly revoking = signal<AssignedLicense | null>(null);
   protected readonly saving = signal(false);
+
+  initials(name: string) {
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .map((p) => p[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+  }
 
   state(license: AssignedLicense): LicenseState {
     if (!license.isActive) return 'revoked';

@@ -1,0 +1,19 @@
+.toolbar { margin-bottom: 0.75rem; }
+.list-item .line small.late { color: var(--warning); font-weight: 600; }
+
+.detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.detail-head h2 { font-size: 1.3rem; margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 0 0 1.25rem; padding: 1rem 0; border-block: 1px solid var(--border); }
+.facts dt { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem; }
+.facts dd { margin: 0; }
+.person { display: flex; align-items: center; gap: 0.5rem; }
+
+h3 { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.4rem; }
+blockquote { margin: 0 0 1.25rem; padding: 0.75rem 1rem; border-left: 3px solid var(--primary); background: var(--surface-alt); border-radius: 0 8px 8px 0; }
+p.muted { margin: 0 0 1.25rem; }
+
+.decision { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.decision textarea { margin-bottom: 0.75rem; }
+button.reject { color: var(--danger); }
+button.reject:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+.own { margin-top: 1.5rem; }
