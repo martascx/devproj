@@ -142,6 +142,10 @@ Login em `POST /api/auth/login` com `{ "email": "...", "password": "..." }`. A r
 
 O browser só pode chamar a API a partir de `http://localhost:4200` (Angular) e `http://localhost:8080` (Docker). No Docker, a chave JWT passa-se na variável `Jwt__Key`.
 
+## PowerBI
+
+Por forma a complementar a aplicação desenvolvida, criou-se um dashboard em PowerBI que mimica a interface do utilizador e apresenta KPI's para os utilizadores, administradores, e pedidos. O relatório encontra-se disponível em `https://app.powerbi.com/links/zO96jI4Q_Z?ctid=4302c0e0-c13c-4843-957f-75bf0d3b8bff&pbi_source=linkShare`. O ficheiro-base do relatório encontra-se neste repositório (*devproj.pbix*).
+
 ## Equipa
 
 - Afonso Cruz
