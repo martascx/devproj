@@ -1,12 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { isExpired, today } from '../../core/dates';
+import { isExpired, isNotStarted, today } from '../../core/dates';
 import { LicenseStock, Software } from '../../core/models';
 import { exportCsv, ptDate } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
@@ -24,12 +25,39 @@ import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/ta
 export class StockPage {
   private readonly api = inject(ApiService);
   private readonly notify = inject(NotifyService);
+  private readonly route = inject(ActivatedRoute);
   protected readonly auth = inject(AuthService);
 
+  protected readonly filter = signal(this.initialFilter());
   protected readonly lots = httpResource<LicenseStock[]>(() => `${environment.apiUrl}/licenses`, {
     defaultValue: [],
   });
-  protected readonly table = tableState(() => this.lots.value(), (l) => `${l.licenseId} ${l.softwareName}`, {
+  private readonly stockBySoftware = computed(() => {
+    const map = new Map<string, number>();
+    for (const l of this.lots.value()) {
+      if (!map.has(l.softwareName)) map.set(l.softwareName, 0);
+      if (!isExpired(l.expirationDate) && !isNotStarted(l.startDate)) {
+        map.set(l.softwareName, map.get(l.softwareName)! + l.stock);
+      }
+    }
+    return map;
+  });
+  private readonly filtered = computed(() => {
+    const f = this.filter();
+    const bySoftware = this.stockBySoftware();
+    return this.lots.value().filter((l) => {
+      if (!f) return true;
+      const expired = isExpired(l.expirationDate);
+      const notStarted = isNotStarted(l.startDate);
+      const total = bySoftware.get(l.softwareName) ?? 0;
+      if (f === 'expired') return expired;
+      if (f === 'out') return total === 0;
+      if (f === 'low') return !expired && !notStarted && l.stock > 0 && total > 0 && total <= 2;
+      if (f === 'available') return !expired && !notStarted && l.stock > 0;
+      return true;
+    });
+  });
+  protected readonly table = tableState(() => this.filtered(), (l) => `${l.licenseId} ${l.softwareName}`, {
     sort: 'softwareName',
   });
   // A lista de software só é precisa para o chefe criar lotes
@@ -39,6 +67,7 @@ export class StockPage {
   );
 
   protected readonly isExpired = isExpired;
+  protected readonly isNotStarted = isNotStarted;
   protected readonly adding = signal(false);
   protected readonly addingSoftware = signal(false);
   protected readonly saving = signal(false);
@@ -46,6 +75,11 @@ export class StockPage {
   protected quantity = 10;
   protected startDate = today();
   protected expirationDate = '';
+
+  private initialFilter() {
+    const f = this.route.snapshot.queryParamMap.get('filter');
+    return f === 'out' || f === 'low' || f === 'available' || f === 'expired' ? f : '';
+  }
 
   softwareCreated() {
     this.lots.reload();

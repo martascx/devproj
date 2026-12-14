@@ -14,6 +14,13 @@
 
 <div class="toolbar">
   <app-search [table]="table" placeholder="Pesquisar por software ou n.º do lote" />
+  <select aria-label="Disponibilidade" [ngModel]="filter()" (ngModelChange)="filter.set($event); table.goTo(1)">
+    <option value="">Todos os lotes</option>
+    <option value="available">Com stock</option>
+    <option value="low">Pouco stock (1–2)</option>
+    <option value="out">Esgotados / indisponíveis</option>
+    <option value="expired">Expirados</option>
+  </select>
 </div>
 
 @if (lots.error()) {
@@ -40,6 +47,8 @@
             <td>
               @if (isExpired(l.expirationDate)) {
                 <span class="badge danger">Lote expirado</span>
+              } @else if (isNotStarted(l.startDate)) {
+                <span class="badge info">Inicia em {{ l.startDate | date: 'dd/MM/yyyy' }}</span>
               } @else {
                 <div class="meter-row">
                   <div class="meter" [attr.aria-label]="l.stock + ' livres de ' + l.quantity">

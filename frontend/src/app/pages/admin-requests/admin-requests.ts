@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
@@ -33,13 +34,14 @@ export class AdminRequests {
   private readonly api = inject(ApiService);
   private readonly notify = inject(NotifyService);
   private readonly counters = inject(CountersService);
+  private readonly route = inject(ActivatedRoute);
   protected readonly auth = inject(AuthService);
 
   protected readonly requests = httpResource<RequestItem[]>(() => `${environment.apiUrl}/requests`, {
     defaultValue: [],
   });
 
-  protected readonly tab = signal<Tab>('pending');
+  protected readonly tab = signal<Tab>(this.initialTab());
   protected readonly tabs = computed(() => {
     const all = this.requests.value();
     const count = (test: (r: RequestItem) => boolean) => all.filter(test).length;
@@ -82,6 +84,11 @@ export class AdminRequests {
   });
   protected readonly saving = signal(false);
   protected response = '';
+
+  private initialTab(): Tab {
+    const t = this.route.snapshot.queryParamMap.get('tab');
+    return t === 'urgent' || t === 'pending' || t === 'awaiting' || t === 'history' ? t : 'pending';
+  }
 
   setTab(tab: Tab) {
     this.tab.set(tab);

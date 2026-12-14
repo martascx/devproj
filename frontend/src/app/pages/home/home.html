@@ -18,7 +18,7 @@
   <section class="card">
     <div class="card-title"><h2>Atenção necessária</h2></div>
     @for (a of attention(); track a.text) {
-      <a class="attn" [routerLink]="a.link">
+      <a class="attn" [routerLink]="a.link" [queryParams]="a.queryParams">
         <span class="attn-icon {{ a.tone }}"><app-icon [name]="a.icon" /></span>
         <span class="attn-text"><strong>{{ a.count }}</strong> {{ a.text }}</span>
         <app-icon name="chevron" class="go" />

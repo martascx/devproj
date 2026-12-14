@@ -17,8 +17,14 @@
           <h2>{{ l.softwareName }}</h2>
           @let days = daysLeft(l);
           @if (days !== null && days <= 30) {
-            <span class="badge" [class.warning]="days > 0" [class.danger]="days <= 0">
-              {{ days > 0 ? 'Expira em ' + days + (days === 1 ? ' dia' : ' dias') : 'Expirada' }}
+            <span class="badge" [class.warning]="days >= 0" [class.danger]="days < 0">
+              @if (days < 0) {
+                Expirada
+              } @else if (days === 0) {
+                Expira hoje
+              } @else {
+                Expira em {{ days }} {{ days === 1 ? 'dia' : 'dias' }}
+              }
             </span>
           }
         </header>

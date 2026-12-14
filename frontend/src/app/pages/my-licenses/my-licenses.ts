@@ -3,11 +3,10 @@ import { httpResource } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { daysUntil } from '../../core/dates';
 import { MyLicense } from '../../core/models';
 import { NotifyService } from '../../shared/notify';
 import { Skeleton } from '../../shared/table';
-
-const DAY = 24 * 60 * 60 * 1000;
 
 @Component({
   selector: 'app-my-licenses',
@@ -23,7 +22,7 @@ export class MyLicenses {
 
   // Dias até expirar (null = sem validade)
   daysLeft(license: MyLicense) {
-    return license.expirationDate ? Math.ceil((new Date(license.expirationDate).getTime() - Date.now()) / DAY) : null;
+    return license.expirationDate ? daysUntil(license.expirationDate) : null;
   }
 
   copy(license: MyLicense) {

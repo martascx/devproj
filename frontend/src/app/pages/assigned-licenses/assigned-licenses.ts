@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { apiError } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
@@ -11,13 +12,14 @@ import { Icon } from '../../shared/icon';
 import { Modal } from '../../shared/modal';
 import { NotifyService } from '../../shared/notify';
 import { Pager, Search, Skeleton, SortHeader, tableState } from '../../shared/table';
-
 type LicenseState = 'active' | 'expired' | 'revoked';
 const stateLabels: Record<LicenseState, string> = { active: 'Ativa', expired: 'Expirada', revoked: 'Revogada' };
+const stateRank: Record<LicenseState, number> = { active: 0, expired: 1, revoked: 2 };
+type AssignedRow = AssignedLicense & { stateOrder: number };
 
 @Component({
   selector: 'app-assigned-licenses',
-  imports: [DatePipe, Icon, Modal, Pager, Search, Skeleton, SortHeader],
+  imports: [DatePipe, FormsModule, Icon, Modal, Pager, Search, Skeleton, SortHeader],
   templateUrl: './assigned-licenses.html',
   styleUrl: './assigned-licenses.css',
 })
@@ -30,8 +32,11 @@ export class AssignedLicenses {
   protected readonly licenses = httpResource<AssignedLicense[]>(() => `${environment.apiUrl}/licenses/assigned`, {
     defaultValue: [],
   });
-  private readonly filtered = computed(() =>
-    this.licenses.value().filter((l) => this.active() === '' || this.state(l) === this.active()),
+  private readonly filtered = computed<AssignedRow[]>(() =>
+    this.licenses
+      .value()
+      .filter((l) => this.active() === '' || this.state(l) === this.active())
+      .map((l) => ({ ...l, stateOrder: stateRank[this.state(l)] })),
   );
   protected readonly tabs = computed(() => {
     const all = this.licenses.value();
